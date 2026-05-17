@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Science Study Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#07090f;--surface:#0e1118;--surface2:#161b26;--surface3:#1d2335;
+    --border:rgba(255,255,255,0.07);--text:#e8eaf2;
+    --muted:rgba(232,234,242,0.5);--dim:rgba(232,234,242,0.25);
+    --u3:#3b82f6;--u3dim:rgba(59,130,246,0.15);--u3border:rgba(59,130,246,0.35);
+    --u4:#10b981;--u4dim:rgba(16,185,129,0.15);--u4border:rgba(16,185,129,0.35);
+    --accent:#6366f1;--accent2:#818cf8;
+    --font-display:'Instrument Serif',Georgia,serif;
+    --font-body:'Space Grotesk',sans-serif;
+    --radius:12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.7;min-height:100vh;background-image:radial-gradient(ellipse at 20% 0%,rgba(99,102,241,0.06) 0%,transparent 60%),radial-gradient(ellipse at 80% 100%,rgba(16,185,129,0.04) 0%,transparent 60%)}
+  header{border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;background:rgba(7,9,15,0.92);backdrop-filter:blur(16px);z-index:100}
+  .logo{font-family:var(--font-display);font-size:21px;font-weight:400;letter-spacing:-0.3px;font-style:italic}
+  .logo span{color:var(--accent2);font-style:normal;font-family:var(--font-body);font-weight:600;font-size:18px}
+  nav{display:flex;gap:2px}
+  nav button{background:none;border:none;color:var(--muted);font-family:var(--font-body);font-size:13px;font-weight:500;padding:7px 13px;cursor:pointer;border-radius:8px;transition:all 0.2s;letter-spacing:0.1px}
+  nav button:hover{color:var(--text);background:rgba(255,255,255,0.05)}
+  nav button.active{color:var(--accent2);background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.2)}
+  .ai-toggle-btn{background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.3);color:var(--accent2);font-family:var(--font-body);font-size:13px;font-weight:500;padding:8px 16px;border-radius:8px;cursor:pointer;transition:all 0.2s}
+  .ai-toggle-btn:hover{background:rgba(99,102,241,0.2)}
+  .page{display:none;padding:2.5rem 2rem;max-width:940px;margin:0 auto}
+  .page.active{display:block}
+
+  /* HOME */
+  .home-hero{text-align:center;padding:4rem 0 2.5rem}
+  .home-hero .eyebrow{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--accent2);font-weight:600;margin-bottom:1.25rem;opacity:0.8}
+  .home-hero h1{font-family:var(--font-display);font-size:clamp(2.5rem,6vw,4rem);font-weight:400;line-height:1.1;margin-bottom:1.25rem;letter-spacing:-1px;font-style:italic}
+  .home-hero h1 em{font-style:normal;color:var(--accent2)}
+  .home-hero p{color:var(--muted);font-size:16px;max-width:500px;margin:0 auto 3rem;line-height:1.7;font-weight:400}
+  .unit-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:2rem}
+  .unit-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.5rem;cursor:pointer;transition:all 0.25s;position:relative;overflow:hidden}
+  .unit-card::after{content:'';position:absolute;inset:0;border-radius:16px;opacity:0;transition:opacity 0.25s}
+  .unit-card.u3{border-top:2px solid var(--u3)}
+  .unit-card.u4{border-top:2px solid var(--u4)}
+  .unit-card:hover{transform:translateY(-3px)}
+  .unit-card.u3:hover{border-color:var(--u3border);box-shadow:0 8px 32px rgba(59,130,246,0.12)}
+  .unit-card.u4:hover{border-color:var(--u4border);box-shadow:0 8px 32px rgba(16,185,129,0.12)}
+  .unit-card .unit-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:600;margin-bottom:.5rem}
+  .unit-card.u3 .unit-label{color:var(--u3)}
+  .unit-card.u4 .unit-label{color:var(--u4)}
+  .unit-card h3{font-family:var(--font-display);font-size:1.3rem;font-style:italic;font-weight:400;margin-bottom:.5rem;color:var(--text)}
+  .unit-card p{font-size:13px;color:var(--muted);line-height:1.6}
+  .unit-card .topic-pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:1rem}
+  .unit-card .tp{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500}
+  .unit-card.u3 .tp{background:rgba(59,130,246,0.1);color:rgba(59,130,246,0.8);border:1px solid rgba(59,130,246,0.2)}
+  .unit-card.u4 .tp{background:rgba(16,185,129,0.1);color:rgba(16,185,129,0.8);border:1px solid rgba(16,185,129,0.2)}
+  .quick-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+  .action-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;cursor:pointer;transition:all 0.2s;text-align:center}
+  .action-card:hover{border-color:rgba(99,102,241,0.3);background:var(--surface2)}
+  .action-card .icon{font-size:22px;margin-bottom:8px}
+  .action-card h4{font-size:14px;font-weight:600;margin-bottom:3px}
+  .action-card p{font-size:12px;color:var(--muted)}
+
+  /* SECTION HEADER */
+  .section-header{margin-bottom:1.75rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+  .section-header h2{font-family:var(--font-display);font-size:1.9rem;font-weight:400;font-style:italic;letter-spacing:-0.5px;margin-bottom:3px}
+  .section-header p{color:var(--muted);font-size:13px}
+
+  /* TOPIC TABS */
+  .topic-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.5rem}
+  .topic-tab{padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:12px;font-weight:500;cursor:pointer;font-family:var(--font-body);transition:all 0.15s}
+  .topic-tab:hover{color:var(--text);border-color:rgba(255,255,255,0.2)}
+  .topic-tab.active.u3{border-color:var(--u3);color:var(--u3);background:var(--u3dim)}
+  .topic-tab.active.u4{border-color:var(--u4);color:var(--u4);background:var(--u4dim)}
+
+  /* SUMMARY */
+  .summary-block{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.75rem;margin-bottom:1rem}
+  .summary-block .sum-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:600;margin-bottom:.5rem}
+  .summary-block h3{font-family:var(--font-display);font-size:1.4rem;font-weight:400;font-style:italic;margin-bottom:1rem}
+  .summary-block .sum-body{color:rgba(232,234,242,0.82);font-size:14.5px;line-height:1.8}
+  .sum-section{margin-bottom:1.25rem}
+  .sum-section-title{font-size:12px;font-weight:600;color:var(--accent2);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:.5rem;margin-top:1.25rem}
+  .sum-section p{color:rgba(232,234,242,0.82);font-size:14.5px;line-height:1.8;margin-bottom:.5rem}
+  .sum-section ul{color:rgba(232,234,242,0.82);font-size:14.5px;line-height:1.8;padding-left:1.25rem}
+  .sum-section ul li{margin-bottom:.3rem}
+  .key-points{display:flex;flex-wrap:wrap;gap:8px;margin-top:1rem}
+  .kp{font-size:12px;padding:5px 11px;border-radius:6px;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--muted)}
+  .formula-box{background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.2);border-radius:10px;padding:12px 16px;margin:10px 0;font-family:monospace;font-size:14px;color:var(--accent2)}
+
+  /* FLASHCARDS */
+  .fc-outer{display:flex;flex-direction:column;align-items:center;gap:1.25rem}
+  .fc-filter{display:flex;gap:6px;flex-wrap:wrap;align-self:flex-start}
+  .fc-filter button{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:12px;font-weight:500;cursor:pointer;font-family:var(--font-body);transition:all 0.15s}
+  .fc-filter button.active{border-color:var(--accent);color:var(--accent2);background:rgba(99,102,241,0.1)}
+  .fc-card{width:100%;min-height:210px;background:var(--surface);border:1px solid var(--border);border-radius:20px;display:flex;align-items:center;justify-content:center;padding:2rem;cursor:pointer;transition:all 0.2s;text-align:center;position:relative}
+  .fc-card:hover{border-color:rgba(99,102,241,0.3);box-shadow:0 0 30px rgba(99,102,241,0.06)}
+  .fc-card-inner{width:100%}
+  .fc-unit{font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:600;margin-bottom:.75rem}
+  .fc-question{font-family:var(--font-display);font-size:1.25rem;font-weight:400;font-style:italic;color:var(--text);line-height:1.5}
+  .fc-answer{font-size:14.5px;color:rgba(232,234,242,0.85);line-height:1.8}
+  .fc-hint{font-size:11px;color:var(--dim);margin-top:1rem;letter-spacing:0.3px}
+  .fc-controls{display:flex;align-items:center;gap:12px}
+  .fc-nav-btn{background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:var(--font-body);font-size:14px;font-weight:500;padding:9px 22px;border-radius:10px;cursor:pointer;transition:all 0.2s}
+  .fc-nav-btn:hover{border-color:rgba(99,102,241,0.4);background:var(--surface2)}
+  .fc-count{font-size:13px;color:var(--muted);min-width:80px;text-align:center}
+
+  /* QUIZ */
+  .quiz-progress-wrap{margin-bottom:1.5rem}
+  .quiz-progress-bar{height:2px;background:rgba(255,255,255,0.07);border-radius:2px}
+  .quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--u3),var(--accent));border-radius:2px;transition:width 0.4s}
+  .quiz-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+  .quiz-unit-badge{display:inline-block;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;padding:4px 12px;border-radius:20px;font-weight:600;margin-bottom:1rem}
+  .quiz-question{font-family:var(--font-display);font-size:1.35rem;font-weight:400;font-style:italic;line-height:1.45;margin-bottom:1.5rem}
+  .quiz-option{display:block;width:100%;text-align:left;padding:13px 18px;margin-bottom:9px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:14.5px;cursor:pointer;transition:all 0.15s;font-family:var(--font-body);font-weight:400}
+  .quiz-option:hover:not(:disabled){border-color:rgba(99,102,241,0.35);background:var(--surface2)}
+  .quiz-option.correct{background:rgba(16,185,129,0.12);border-color:#10b981;color:#6ee7b7}
+  .quiz-option.wrong{background:rgba(239,68,68,0.12);border-color:#ef4444;color:#fca5a5}
+  .quiz-option.reveal{background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.4);color:#6ee7b7}
+  .quiz-feedback{padding:12px 16px;border-radius:10px;font-size:14px;line-height:1.6;margin-bottom:1rem}
+  .quiz-feedback.correct{background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);color:#6ee7b7}
+  .quiz-feedback.wrong{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);color:#fca5a5}
+  .next-btn{background:linear-gradient(135deg,var(--accent),var(--u3));border:none;color:#fff;font-family:var(--font-body);font-size:14px;font-weight:600;padding:10px 26px;border-radius:10px;cursor:pointer;transition:opacity 0.2s;letter-spacing:0.2px}
+  .next-btn:hover{opacity:0.88}
+  .score-card{text-align:center;padding:3rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:20px}
+  .score-card .big-score{font-family:var(--font-display);font-size:5.5rem;font-weight:400;font-style:italic;color:var(--accent2);line-height:1;margin-bottom:.5rem}
+  .score-card .score-label{font-size:16px;color:var(--muted);margin-bottom:2rem}
+  .score-card .restart-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:var(--font-body);font-size:14px;font-weight:500;padding:10px 24px;border-radius:10px;cursor:pointer;margin:4px 6px;transition:all 0.2s}
+  .score-card .restart-btn:hover{border-color:rgba(99,102,241,0.4);background:var(--surface3)}
+
+  /* AI PANEL */
+  .ai-panel{position:fixed;right:0;top:64px;bottom:0;width:370px;background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;transform:translateX(100%);transition:transform 0.3s ease;z-index:90}
+  .ai-panel.open{transform:translateX(0)}
+  .ai-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+  .ai-header h3{font-size:15px;font-weight:600;letter-spacing:-0.2px}
+  .ai-header span{font-size:11px;color:var(--muted)}
+  .ai-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:4px;line-height:1}
+  .ai-messages{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:12px}
+  .ai-messages::-webkit-scrollbar{width:3px}
+  .ai-messages::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px}
+  .msg{max-width:92%;padding:10px 14px;border-radius:12px;font-size:13.5px;line-height:1.65}
+  .msg.user{background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.2);color:var(--text);align-self:flex-end}
+  .msg.ai{background:var(--surface2);border:1px solid var(--border);color:rgba(232,234,242,0.88);align-self:flex-start}
+  .msg.thinking{color:var(--muted);font-style:italic}
+  .ai-suggestions{display:flex;flex-wrap:wrap;gap:5px;padding:0 1rem 1rem}
+  .ai-sug{font-size:11.5px;padding:5px 10px;border-radius:20px;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:all 0.15s;font-family:var(--font-body)}
+  .ai-sug:hover{color:var(--text);border-color:rgba(99,102,241,0.3)}
+  .ai-input-wrap{padding:1rem;border-top:1px solid var(--border);display:flex;gap:8px}
+  .ai-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:var(--font-body);font-size:14px;padding:9px 12px;resize:none;height:40px;line-height:1.4;outline:none;transition:border-color 0.2s}
+  .ai-input:focus{border-color:rgba(99,102,241,0.4)}
+  .ai-send{background:linear-gradient(135deg,var(--accent),var(--u3));border:none;border-radius:10px;color:#fff;font-size:16px;width:40px;cursor:pointer;font-weight:700;transition:opacity 0.2s;flex-shrink:0}
+  .ai-send:hover{opacity:0.85}
+  .ai-send:disabled{opacity:0.35;cursor:not-allowed}
+  .main-shift{margin-right:370px;transition:margin-right 0.3s}
+  @keyframes dot{0%,80%,100%{opacity:0.15}40%{opacity:1}}
+  @media(max-width:700px){
+    .ai-panel{width:100%}.main-shift{margin-right:0}
+    header{padding:0 1rem}.page{padding:1.5rem 1rem}
+    .unit-grid{grid-template-columns:1fr}.quick-actions{grid-template-columns:1fr 1fr}
+    nav button{font-size:12px;padding:6px 9px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><span>Sci</span>Hub</div>
+  <nav>
+    <button class="active" onclick="showPage('home')">Home</button>
+    <button onclick="showPage('summaries')">Summaries</button>
+    <button onclick="showPage('flashcards')">Flashcards</button>
+    <button onclick="showPage('quiz')">Quiz</button>
+  </nav>
+  <button class="ai-toggle-btn" onclick="toggleAI()">&#x2728; Ask AI</button>
+</header>
+
+<div id="main-content">
+
+<!-- HOME -->
+<div id="page-home" class="page active">
+  <div class="home-hero">
+    <div class="eyebrow">IGCSE / A-Level Science</div>
+    <h1>Master Physics<br>&amp; <em>Biology</em></h1>
+    <p>Your complete study hub for Kinematics, Biomechanics, Coordination and Response.</p>
+  </div>
+  <div class="unit-grid">
+    <div class="unit-card u3" onclick="goSummary('vectors')">
+      <div class="unit-label">Unit 3</div>
+      <h3>Kinematics &amp; Biomechanics</h3>
+      <p>Forces, motion, the skeletal system, muscles, levers, and Newton's laws.</p>
+      <div class="topic-pills">
+        <span class="tp">Vectors</span><span class="tp">Motion Graphs</span><span class="tp">Forces</span><span class="tp">Newton's Laws</span><span class="tp">Skeleton</span><span class="tp">Levers</span><span class="tp">Muscles</span>
+      </div>
+    </div>
+    <div class="unit-card u4" onclick="goSummary('nervous')">
+      <div class="unit-label">Unit 4</div>
+      <h3>Coordination &amp; Response</h3>
+      <p>Neurones, reflex arcs, synapses, homeostasis, and body temperature regulation.</p>
+      <div class="topic-pills">
+        <span class="tp">Neurones</span><span class="tp">Reflex Arc</span><span class="tp">Synapses</span><span class="tp">Homeostasis</span><span class="tp">Insulin</span><span class="tp">Temperature</span>
+      </div>
+    </div>
+  </div>
+  <div class="quick-actions">
+    <div class="action-card" onclick="showPage('flashcards')"><div class="icon">&#x1F0CF;</div><h4>Flashcards</h4><p>100+ cards across both units</p></div>
+    <div class="action-card" onclick="showPage('quiz')"><div class="icon">&#x2753;</div><h4>Quiz</h4><p>Fresh AI questions every round</p></div>
+    <div class="action-card" onclick="toggleAI()"><div class="icon">&#x2728;</div><h4>AI Tutor</h4><p>Ask anything about the topics</p></div>
+  </div>
+</div>
+
+<!-- SUMMARIES -->
+<div id="page-summaries" class="page">
+  <div class="section-header"><h2>Topic Summaries</h2><p>Detailed notes on every topic in both units</p></div>
+  <div class="topic-tabs" id="sum-tabs">
+    <button class="topic-tab active u3" onclick="showTopic('vectors',this)">Vectors &amp; Scalars</button>
+    <button class="topic-tab u3" onclick="showTopic('motion',this)">Motion &amp; Graphs</button>
+    <button class="topic-tab u3" onclick="showTopic('forces',this)">Forces &amp; Newton</button>
+    <button class="topic-tab u3" onclick="showTopic('skeleton',this)">Skeletal System</button>
+    <button class="topic-tab u3" onclick="showTopic('muscles',this)">Muscles &amp; Tendons</button>
+    <button class="topic-tab u4" onclick="showTopic('nervous',this)">Nervous System</button>
+    <button class="topic-tab u4" onclick="showTopic('reflex',this)">Reflex Arc</button>
+    <button class="topic-tab u4" onclick="showTopic('synapse',this)">Synapses</button>
+    <button class="topic-tab u4" onclick="showTopic('homeostasis',this)">Homeostasis</button>
+  </div>
+  <div id="summary-content"></div>
+</div>
+
+<!-- FLASHCARDS -->
+<div id="page-flashcards" class="page">
+  <div class="section-header"><h2>Flashcards</h2><p>Tap a card to reveal the answer</p></div>
+  <div class="fc-outer">
+    <div class="fc-filter" id="fc-filter">
+      <button class="active" onclick="filterFC('all',this)">All</button>
+      <button onclick="filterFC('Unit 3',this)">Unit 3 - Kinematics</button>
+      <button onclick="filterFC('Unit 4',this)">Unit 4 - Coordination</button>
+    </div>
+    <div class="fc-card" id="fc-card" onclick="flipFC()">
+      <div class="fc-card-inner" id="fc-inner"></div>
+    </div>
+    <div class="fc-controls">
+      <button class="fc-nav-btn" onclick="fcMove(-1)">&#8592; Prev</button>
+      <span class="fc-count" id="fc-count"></span>
+      <button class="fc-nav-btn" onclick="fcMove(1)">Next &#8594;</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="page-quiz" class="page">
+  <div class="section-header"><h2>Multiple Choice Quiz</h2><p>AI generates 15 fresh questions every round</p></div>
+  <div id="quiz-container"></div>
+</div>
+
+</div><!-- end main-content -->
+
+<!-- AI PANEL -->
+<div class="ai-panel" id="ai-panel">
+  <div class="ai-header">
+    <div><h3>&#x2728; AI Science Tutor</h3><span>Powered by Claude</span></div>
+    <button class="ai-close" onclick="toggleAI()">&#x2715;</button>
+  </div>
+  <div class="ai-messages" id="ai-messages">
+    <div class="msg ai">Hi! I am your science tutor. Ask me anything about Kinematics, Biomechanics, or Coordination and Response. I can explain concepts, work through calculations, or quiz you further!</div>
+  </div>
+  <div class="ai-suggestions" id="ai-suggestions">
+    <button class="ai-sug" onclick="sendSug(this)">What is the difference between scalar and vector?</button>
+    <button class="ai-sug" onclick="sendSug(this)">Explain Newton's three laws</button>
+    <button class="ai-sug" onclick="sendSug(this)">How does a reflex arc work?</button>
+    <button class="ai-sug" onclick="sendSug(this)">What happens at a synapse?</button>
+    <button class="ai-sug" onclick="sendSug(this)">Explain how the body regulates temperature</button>
+    <button class="ai-sug" onclick="sendSug(this)">What are antagonistic muscles?</button>
+  </div>
+  <div class="ai-input-wrap">
+    <textarea class="ai-input" id="ai-input" placeholder="Ask anything about the topics..." rows="1" onkeydown="aiKeydown(event)"></textarea>
+    <button class="ai-send" id="ai-send" onclick="sendAI()">&#x2191;</button>
+  </div>
+</div>
+
+<script>
+// ===================== SUMMARY DATA =====================
+var summaries = {
+  vectors: {
+    unit:'Unit 3', color:'var(--u3)', label:'Kinematics &amp; Biomechanics',
+    title:'Scalar and Vector Quantities',
+    sections:[
+      {h:'Scalar Quantities',body:'A scalar quantity has magnitude (size) only - no direction. Examples: speed (e.g. 30 m/s), distance (e.g. 500 m), mass (e.g. 70 kg), time (e.g. 10 s), temperature (e.g. 37°C), energy (e.g. 500 J).'},
+      {h:'Vector Quantities',body:'A vector quantity has both magnitude and direction. Examples: velocity (e.g. 30 m/s north), displacement (e.g. 500 m east), force (e.g. 20 N downward), acceleration (e.g. 9.8 m/s² downward), momentum (e.g. 60 kg m/s east).'},
+      {h:'Resultant of Two Vectors at Right Angles',body:'When two vectors act at right angles, use Pythagoras\'s theorem to find the resultant magnitude:\n\nResultant = √(A² + B²)\n\nThe direction angle θ is found using: tan(θ) = opposite/adjacent\n\nGraphically: draw the vectors head-to-tail (as arrows to scale). The resultant is the arrow drawn from the start of the first vector to the tip of the second. Example: A force of 3 N east and 4 N north give a resultant of √(9+16) = 5 N at an angle of arctan(4/3) = 53° from east.'},
+      {h:'Key Formulae',body:'Resultant R = √(A² + B²) | Direction: tan θ = B/A | Scale: 1 cm = X N (graphical method)'}
+    ],
+    facts:['Scalar = magnitude only','Vector = magnitude + direction','Pythagoras for right-angle resultant','Arrow diagrams drawn to scale']
+  },
+  motion: {
+    unit:'Unit 3', color:'var(--u3)', label:'Kinematics &amp; Biomechanics',
+    title:'Speed, Velocity, Distance, Displacement &amp; Graphs',
+    sections:[
+      {h:'Key Definitions',body:'Distance: total path length travelled (scalar) — e.g. 100 m\nDisplacement: shortest straight-line distance from start to finish, with direction (vector) — e.g. 60 m north\nSpeed: distance ÷ time (scalar) — e.g. 10 m/s\nVelocity: displacement ÷ time, with direction (vector) — e.g. 10 m/s north\nAcceleration: change in velocity ÷ time (vector) — e.g. 2 m/s²'},
+      {h:'Key Formulae',body:'Speed = distance ÷ time → v = d/t\nVelocity = displacement ÷ time → v = s/t\nAcceleration = (final velocity − initial velocity) ÷ time → a = (v−u)/t\nAlso: v² = u² + 2as | s = ut + ½at²'},
+      {h:'Distance–Time Graphs',body:'Flat horizontal line → object is stationary\nStraight diagonal line → constant speed (gradient = speed)\nCurving upward → accelerating (speed increasing)\nCurving downward → decelerating (speed decreasing)\nGradient of a distance-time graph = speed'},
+      {h:'Speed–Time Graphs',body:'Flat horizontal line → constant speed (zero acceleration)\nDiagonal line going up → constant acceleration (gradient = acceleration)\nDiagonal line going down → constant deceleration\nArea under a speed-time graph = distance travelled\nGradient of a speed-time graph = acceleration\n\nExample: A car accelerates from 0 to 20 m/s in 5 s → a = (20−0)/5 = 4 m/s². Distance = area of triangle = ½ × 5 × 20 = 50 m.'}
+    ],
+    facts:['Gradient of d-t graph = speed','Gradient of v-t graph = acceleration','Area under v-t graph = distance','v = d/t | a = (v-u)/t']
+  },
+  forces: {
+    unit:'Unit 3', color:'var(--u3)', label:'Kinematics &amp; Biomechanics',
+    title:'Forces, Newton\'s Laws &amp; Friction',
+    sections:[
+      {h:'Effect of Forces on Objects',body:'Forces can change the size and shape of an object (deformation), change its speed, or change its direction. Elastic deformation: the object returns to its original shape when the force is removed (e.g. a spring within its elastic limit). Plastic/permanent deformation: the object does not return to its original shape (e.g. bending metal).'},
+      {h:'Free Body Diagrams',body:'A free body diagram shows all forces acting on a single object as arrows. Rules: (1) arrows point in the direction of the force, (2) arrow length represents force magnitude, (3) arrows are drawn from the centre of the object. Common forces: weight (W = mg, downward), normal reaction (perpendicular to surface, upward), friction (opposing motion), tension, air resistance/drag.'},
+      {h:'Resultant Force',body:'The resultant force is the single force that has the same effect as all forces combined. If forces are in the same direction: add them. If opposite: subtract. If at right angles: use Pythagoras. If resultant force = 0 (equilibrium), the object is stationary or moving at constant velocity.'},
+      {h:'Newton\'s Laws of Motion',body:'1st Law: An object remains at rest or continues moving in a straight line at constant velocity unless acted upon by a resultant (net) force. Example: a book on a table; a car moving at constant speed on a motorway.\n\n2nd Law: Force = mass × acceleration → F = ma. The greater the force, the greater the acceleration; the greater the mass, the smaller the acceleration for the same force. Example: F = 1000 kg × 2 m/s² = 2000 N.\n\n3rd Law: For every action there is an equal and opposite reaction. Example: you push the ground down, the ground pushes you up; a rocket expels gas downward, thrust pushes it upward. Forces act on DIFFERENT objects.'},
+      {h:'Friction',body:'Solid surfaces: friction occurs due to microscopic interlocking of surface irregularities. It opposes relative motion. Useful (e.g. car brakes, walking) and sometimes unwanted (e.g. engine parts).\n\nLiquids (fluid friction/drag): objects moving through liquids experience resistance proportional to speed and surface area. Streamlining reduces drag.\n\nGases (air resistance): similar to liquids. Terminal velocity occurs when air resistance equals weight, so acceleration = 0 and speed is constant.'}
+    ],
+    facts:['F = ma (Newton\'s 2nd law)','Resultant = 0 → equilibrium','Free body diagrams show all forces','Friction opposes motion']
+  },
+  skeleton: {
+    unit:'Unit 3', color:'var(--u3)', label:'Kinematics &amp; Biomechanics',
+    title:'Skeletal System, Bones &amp; Levers',
+    sections:[
+      {h:'Functions of the Skeletal System',body:'1. Support: provides a rigid framework holding the body upright.\n2. Protection: skull protects brain; rib cage protects heart and lungs; vertebral column protects spinal cord.\n3. Movement: bones act as levers moved by muscles attached via tendons.\n4. Blood cell production: red and white blood cells produced in red bone marrow.\n5. Mineral storage: bones store calcium and phosphorus.'},
+      {h:'Key Bones and Locations',body:'Arm: humerus (upper arm), radius and ulna (forearm), carpals (wrist), metacarpals (palm), phalanges (fingers).\nLeg: femur (thigh, longest bone), tibia (shin) and fibula (outer lower leg), tarsals (ankle), metatarsals (foot), phalanges (toes), patella (kneecap).\nShoulder: clavicle (collarbone), scapula (shoulder blade).\nRibs: 12 pairs; true ribs (1–7, attached to sternum), false ribs (8–10, attached to rib above), floating ribs (11–12, not attached anteriorly). Sternum (breastbone).'},
+      {h:'Types of Joints',body:'Fixed/fibrous joints: no movement (e.g. skull sutures).\nSlightly moveable/cartilaginous: limited movement (e.g. between vertebrae, pubic symphysis).\nFreely moveable/synovial joints: wide range of motion, lubricated by synovial fluid. Types: hinge (elbow, knee — flexion/extension), ball-and-socket (hip, shoulder — all directions), pivot (neck — rotation), gliding (wrist/ankle).'},
+      {h:'Joints as Levers',body:'A lever system consists of: Load (L), Effort (E), Fulcrum/pivot (F).\n\nFirst class lever: Fulcrum between Load and Effort. Example: head nodding on atlas vertebra (weight of head = load, neck muscles = effort, atlanto-occipital joint = fulcrum); seesaw.\n\nSecond class lever: Load between Fulcrum and Effort. Example: standing on tiptoe (ball of foot = fulcrum, body weight = load, calf muscles via Achilles tendon = effort). Mechanical advantage: can lift large loads with less effort.\n\nThird class lever: Effort between Fulcrum and Load. MOST COMMON in the body. Example: bicep curl (elbow joint = fulcrum, bicep muscle = effort, hand/forearm weight = load). Speed and range of movement is gained rather than force.'},
+      {h:'Types of Movement in Physical Activities',body:'Flexion: decreasing the angle at a joint (e.g. bending elbow).\nExtension: increasing the angle at a joint (e.g. straightening elbow).\nAbduction: moving a limb away from the midline of the body.\nAdduction: moving a limb toward the midline.\nRotation: turning around a central axis.\nCircumduction: circular movement combining all of the above (ball-and-socket joints).'}
+    ],
+    facts:['Humerus = upper arm','Femur = longest bone','3rd class lever = most common in body','Synovial fluid lubricates joints']
+  },
+  muscles: {
+    unit:'Unit 3', color:'var(--u3)', label:'Kinematics &amp; Biomechanics',
+    title:'Muscles, Ligaments, Tendons &amp; Antagonistic Pairs',
+    sections:[
+      {h:'Functions of Muscles',body:'Muscles produce movement by contracting (shortening). They can only pull — they cannot push. Skeletal (voluntary) muscles are attached to bones by tendons. When a muscle contracts, it pulls the bone to which it is attached, producing movement at a joint.'},
+      {h:'Tendons',body:'Tendons are strong, inelastic connective tissues that attach muscle to bone. They transmit the pulling force of the muscle to the bone. They do not stretch significantly — this ensures efficient force transfer. Example: the Achilles tendon connects the calf muscle (gastrocnemius) to the heel bone (calcaneus).'},
+      {h:'Ligaments',body:'Ligaments are strong, slightly elastic connective tissues that join bone to bone at a joint. They stabilise joints, prevent dislocation, and limit the range of movement. They are more elastic than tendons to allow some joint movement. Example: cruciate ligaments in the knee joint.'},
+      {h:'Antagonistic Pairs of Muscles',body:'Because muscles can only contract (pull), movements are created by pairs of muscles that work against each other:\n\n— The agonist (prime mover) contracts to produce the movement.\n— The antagonist relaxes to allow the movement.\n\nBicep–Tricep example at the elbow:\nFlexion (bending elbow): bicep contracts (agonist), tricep relaxes (antagonist).\nExtension (straightening elbow): tricep contracts (agonist), bicep relaxes (antagonist).\n\nOther examples: quadriceps–hamstrings (knee), tibialis anterior–gastrocnemius (ankle).'}
+    ],
+    facts:['Tendons: muscle to bone','Ligaments: bone to bone','Muscles can only pull, not push','Agonist contracts, antagonist relaxes']
+  },
+  nervous: {
+    unit:'Unit 4', color:'var(--u4)', label:'Coordination &amp; Response',
+    title:'The Mammalian Nervous System',
+    sections:[
+      {h:'Overview and Role',body:'The nervous system coordinates and regulates body functions by transmitting electrical impulses (signals) rapidly between different parts of the body. It allows the body to respond to stimuli (changes in the internal or external environment) and maintain homeostasis.'},
+      {h:'Central Nervous System (CNS)',body:'The CNS consists of the brain and spinal cord. It is the control centre of the body.\n\nBrain: coordinates complex responses; different regions control movement, memory, language, sensation, and temperature regulation.\nSpinal cord: relays signals between the brain and the rest of the body; coordinates simple reflex actions independently of the brain.'},
+      {h:'Peripheral Nervous System (PNS)',body:'The PNS consists of all nerves outside the brain and spinal cord — cranial nerves and spinal nerves. It carries signals to and from the CNS. The PNS includes sensory neurons (carrying signals to the CNS) and motor neurons (carrying signals away from the CNS to muscles and glands).'},
+      {h:'Types of Neurones',body:'Sensory neurone: carries electrical impulses from receptors (e.g. skin, eyes, ears) to the CNS. Has a long dendron and short axon. Cell body is on one side.\n\nRelay (interneurone): found in the CNS. Connects sensory and motor neurones. Has many short dendrites and a short axon.\n\nMotor neurone: carries electrical impulses from the CNS to effectors (muscles or glands). Has a long axon with myelin sheath, and short dendrites. Cell body is at one end.'},
+      {h:'Electrical Impulse Transmission',body:'Neurones do not physically touch. Electrical impulses travel along the axon as a wave of electrical charge. At junctions (synapses) between neurones, chemical neurotransmitters carry the signal across the gap. Myelinated neurones conduct impulses faster than unmyelinated ones (myelin sheath acts as insulation, allowing saltatory conduction).'}
+    ],
+    facts:['CNS = brain + spinal cord','PNS = nerves outside CNS','Sensory: receptor → CNS','Motor: CNS → effector']
+  },
+  reflex: {
+    unit:'Unit 4', color:'var(--u4)', label:'Coordination &amp; Response',
+    title:'Reflex Arc and Reflex Action',
+    sections:[
+      {h:'What is a Reflex Action?',body:'A reflex action is a rapid, automatic (involuntary) response to a stimulus that does not involve conscious thought. Reflexes protect the body from harm and operate faster than voluntary responses because the pathway is shorter (does not go to the brain\'s cortex first). Examples: withdrawing hand from a hot object, blinking, knee-jerk response, pupil dilation.'},
+      {h:'Components of the Reflex Arc',body:'1. Receptor: detects the stimulus (e.g. pain receptor in the skin detects a sharp object).\n2. Sensory neurone: carries the impulse from the receptor to the spinal cord (CNS).\n3. Relay neurone (interneurone): within the spinal cord, connects the sensory neurone to the motor neurone.\n4. Motor neurone: carries the impulse from the spinal cord to the effector.\n5. Effector: the muscle or gland that produces the response (e.g. arm muscle contracts to pull hand away).'},
+      {h:'Mechanism and Pathway',body:'Pathway: Stimulus → Receptor → Sensory neurone → Relay neurone (in spinal cord) → Motor neurone → Effector → Response.\n\nThe brain is informed of the reflex after it has occurred (via a branch to the brain), but it does not initiate the response. This is why you pull your hand away before you feel the pain consciously. This makes reflex actions much faster than voluntary responses.'},
+      {h:'Importance of Reflex Actions',body:'1. Protection: rapidly remove body parts from harmful stimuli (e.g. heat, pain).\n2. Maintenance of posture: constant reflexes adjust muscle tension to keep balance.\n3. Digestion: reflex control of gastric secretion.\n4. Breathing regulation: stretch receptors in lungs trigger exhalation (Hering-Breuer reflex).\n5. Speed: bypassing conscious thought saves valuable fractions of a second.'}
+    ],
+    facts:['Bypasses conscious thought','Receptor → Sensory → Relay → Motor → Effector','Faster than voluntary responses','Brain informed after, not before']
+  },
+  synapse: {
+    unit:'Unit 4', color:'var(--u4)', label:'Coordination &amp; Response',
+    title:'Synaptic Junction — Structure and Events',
+    sections:[
+      {h:'Structure of a Synapse',body:'A synapse is the gap between two neurones (or between a motor neurone and a muscle — neuromuscular junction). Key structures:\n\n— Pre-synaptic neurone: the neurone sending the signal. Its end bulb (synaptic knob) contains synaptic vesicles filled with neurotransmitter molecules.\n— Synaptic cleft: the tiny gap (~20 nm) between the two neurones.\n— Post-synaptic membrane: the membrane of the receiving neurone, containing receptors specific to the neurotransmitter.\n— Mitochondria: abundant in the synaptic knob to supply ATP for neurotransmitter synthesis and vesicle transport.'},
+      {h:'Events at a Synapse',body:'1. An electrical impulse arrives at the synaptic knob of the pre-synaptic neurone.\n2. This causes calcium ions (Ca²⁺) to enter the synaptic knob via voltage-gated channels.\n3. Ca²⁺ causes synaptic vesicles to fuse with the pre-synaptic membrane.\n4. Neurotransmitter molecules (e.g. acetylcholine) are released by exocytosis into the synaptic cleft.\n5. Neurotransmitters diffuse across the cleft.\n6. They bind to specific receptors on the post-synaptic membrane.\n7. This generates a new electrical impulse in the post-synaptic neurone.\n8. Neurotransmitters are then broken down by enzymes (e.g. acetylcholinesterase breaks down acetylcholine) or reabsorbed into the pre-synaptic neurone (reuptake).\n9. The components are recycled to form new vesicles.'},
+      {h:'Why Synapses are Important',body:'1. Ensure impulses travel in ONE direction only (neurotransmitters only released from pre-synaptic side; receptors only on post-synaptic side).\n2. Allow integration: a post-synaptic neurone may receive signals from many neurones simultaneously — summation of signals determines whether an impulse is generated.\n3. Act as junctions that can be modified by drugs, hormones, and disease.'},
+      {h:'Drugs and Synapses',body:'Many drugs act at synapses. Agonists mimic neurotransmitters and bind to receptors (e.g. nicotine mimics acetylcholine). Antagonists block receptors, preventing neurotransmitter binding. Inhibitors prevent breakdown of neurotransmitters, prolonging their effect (e.g. some nerve agents inhibit acetylcholinesterase).'}
+    ],
+    facts:['Impulse travels ONE direction only','Neurotransmitter released by exocytosis','Ca²⁺ triggers vesicle fusion','Enzymes break down neurotransmitters']
+  },
+  homeostasis: {
+    unit:'Unit 4', color:'var(--u4)', label:'Coordination &amp; Response',
+    title:'Homeostasis, Blood Glucose &amp; Temperature',
+    sections:[
+      {h:'Homeostasis — Definition',body:'Homeostasis is the maintenance of a stable internal environment within the body despite changes in the external environment. It keeps conditions (e.g. temperature, blood glucose, blood pH, water levels) within narrow optimal ranges for enzyme activity and cell function.'},
+      {h:'Mechanism of Homeostasis (Negative Feedback)',body:'All homeostatic mechanisms use negative feedback:\n1. A receptor detects a change in the internal environment (stimulus).\n2. The control centre (often the brain or a gland) processes the information.\n3. An effector produces a response that reverses the change, bringing conditions back to the set point.\n4. Once normal levels are restored, the response is switched off.\n\nThis loop is called negative feedback because the response negates (reverses) the original change. Example: if body temperature rises, mechanisms to cool it are activated.'},
+      {h:'Regulation of Blood Glucose — Insulin',body:'Normal blood glucose: ~90 mg/100 cm³ (4–6 mmol/L). Regulated by the pancreas.\n\nWhen blood glucose is TOO HIGH (e.g. after a meal):\n→ Beta cells in the islets of Langerhans (pancreas) secrete insulin into the blood.\n→ Insulin causes liver and muscle cells to take up glucose from the blood.\n→ Liver converts glucose → glycogen (glycogenesis) for storage.\n→ Cells increase glucose uptake and respiration.\n→ Blood glucose falls back to normal. Insulin secretion stops.\n\nWhen blood glucose is TOO LOW (e.g. after exercise):\n→ Alpha cells in the pancreas secrete glucagon.\n→ Glucagon stimulates the liver to convert glycogen → glucose (glycogenolysis).\n→ Blood glucose rises back to normal.\n\nDiabetes mellitus: Type 1 — beta cells destroyed (autoimmune), no insulin produced, treated with injections. Type 2 — cells become insensitive to insulin, managed by diet and medication.'},
+      {h:'Regulation of Body Temperature in Mammals',body:'Core body temperature in humans is maintained at ~37°C (optimal for enzymes). Regulated by the hypothalamus (thermostat of the body).\n\nWhen body temperature is TOO HIGH (e.g. during exercise, in hot weather):\n→ Vasodilation: blood vessels near the skin surface widen, more blood flows near the skin, more heat lost by radiation.\n→ Sweating: sweat glands produce sweat, which evaporates from the skin surface, removing heat energy.\n→ Hair lies flat (in other mammals, fur lies flat so less trapped air = less insulation).\n→ Reduced metabolic rate.\n\nWhen body temperature is TOO LOW (e.g. in cold weather):\n→ Vasoconstriction: blood vessels near the skin surface narrow, less blood near surface, less heat lost.\n→ Shivering: skeletal muscles contract rapidly, generating heat by respiration.\n→ Hair stands on end (piloerection): traps insulating air layer (more effective in furry animals).\n→ Increased metabolic rate and reduced sweating.\n→ Hormones (e.g. adrenaline, thyroxine) increase metabolic rate.'},
+      {h:'Significance of Homeostasis',body:'1. Enzyme efficiency: enzymes work best at specific temperatures and pH.\n2. Cell survival: extreme changes in osmotic pressure would cause cells to shrink or burst.\n3. Reaction rates: metabolism depends on stable temperature and pH.\n4. Nerve function: nervous impulses require stable ion concentrations.'}
+    ],
+    facts:['Negative feedback reverses change','Insulin: glucose → glycogen','Vasodilation = more heat loss','Vasoconstriction = less heat loss','Hypothalamus controls temperature']
+  }
+};
+
+// ===================== 105 FLASHCARDS =====================
+var flashcards = [
+  // Unit 3 - Kinematics & Biomechanics (55 cards)
+  {unit:'Unit 3',q:'What is the difference between a scalar and a vector quantity?',a:'A scalar has magnitude only (e.g. speed, distance, mass). A vector has both magnitude and direction (e.g. velocity, displacement, force).'},
+  {unit:'Unit 3',q:'Give three examples of scalar quantities.',a:'Speed, distance, mass, time, temperature, energy — any three of these.'},
+  {unit:'Unit 3',q:'Give three examples of vector quantities.',a:'Velocity, displacement, force, acceleration, momentum, weight — any three of these.'},
+  {unit:'Unit 3',q:'How do you find the resultant of two vectors at right angles using calculation?',a:'Use Pythagoras\'s theorem: Resultant = √(A² + B²). Use trigonometry (tan θ = opposite/adjacent) to find the direction.'},
+  {unit:'Unit 3',q:'A force of 3 N acts east and a force of 4 N acts north. What is the resultant?',a:'Resultant = √(3² + 4²) = √(9+16) = √25 = 5 N, at angle arctan(4/3) = 53° north of east.'},
+  {unit:'Unit 3',q:'What is the difference between distance and displacement?',a:'Distance is the total path length travelled (scalar). Displacement is the straight-line distance from start to finish in a specific direction (vector).'},
+  {unit:'Unit 3',q:'What is the difference between speed and velocity?',a:'Speed is distance divided by time (scalar, no direction). Velocity is displacement divided by time (vector, has direction).'},
+  {unit:'Unit 3',q:'State the formula for speed.',a:'Speed (v) = distance (d) ÷ time (t) → v = d/t'},
+  {unit:'Unit 3',q:'State the formula for acceleration.',a:'Acceleration (a) = change in velocity ÷ time → a = (v − u) / t, where v = final velocity, u = initial velocity, t = time.'},
+  {unit:'Unit 3',q:'A car accelerates from 10 m/s to 30 m/s in 5 seconds. Calculate the acceleration.',a:'a = (v − u) / t = (30 − 10) / 5 = 20/5 = 4 m/s²'},
+  {unit:'Unit 3',q:'What does the gradient of a distance-time graph represent?',a:'The gradient of a distance-time graph represents speed.'},
+  {unit:'Unit 3',q:'What does the gradient of a speed-time graph represent?',a:'The gradient of a speed-time graph represents acceleration.'},
+  {unit:'Unit 3',q:'What does the area under a speed-time graph represent?',a:'The area under a speed-time graph represents the total distance travelled.'},
+  {unit:'Unit 3',q:'What does a horizontal line on a distance-time graph indicate?',a:'The object is stationary (not moving).'},
+  {unit:'Unit 3',q:'What does a horizontal line on a speed-time graph indicate?',a:'The object is moving at constant speed (zero acceleration).'},
+  {unit:'Unit 3',q:'What does a curved line on a distance-time graph indicate?',a:'The object is changing speed — curving upward means accelerating; curving downward means decelerating.'},
+  {unit:'Unit 3',q:'What is deceleration?',a:'Deceleration is negative acceleration — the object is slowing down. Calculated the same way as acceleration: a = (v − u) / t, but the result is negative.'},
+  {unit:'Unit 3',q:'State Newton\'s First Law of Motion.',a:'An object remains at rest or continues to move in a straight line at constant velocity unless acted upon by a resultant (net) external force.'},
+  {unit:'Unit 3',q:'State Newton\'s Second Law of Motion with its formula.',a:'The resultant force on an object equals its mass times its acceleration: F = ma. Greater force → greater acceleration; greater mass → smaller acceleration for the same force.'},
+  {unit:'Unit 3',q:'State Newton\'s Third Law of Motion with an example.',a:'For every action there is an equal and opposite reaction — forces act on DIFFERENT objects. Example: a rocket expels gas downward (action), thrust pushes the rocket upward (reaction).'},
+  {unit:'Unit 3',q:'Calculate the force needed to accelerate a 1200 kg car at 3 m/s².',a:'F = ma = 1200 × 3 = 3600 N'},
+  {unit:'Unit 3',q:'What is a free body diagram?',a:'A diagram showing all forces acting on a single object as arrows. Arrow direction = force direction; arrow length = force magnitude.'},
+  {unit:'Unit 3',q:'What is a resultant force?',a:'The single force that has the same effect as all the forces combined. If forces are balanced (resultant = 0), the object is in equilibrium.'},
+  {unit:'Unit 3',q:'What happens to an object when the resultant force is zero?',a:'The object is in equilibrium — it either remains stationary or continues to move at constant velocity (Newton\'s First Law).'},
+  {unit:'Unit 3',q:'What is elastic deformation?',a:'When a force is applied and the object returns to its original shape when the force is removed (e.g. a spring within its elastic limit).'},
+  {unit:'Unit 3',q:'What is plastic (permanent) deformation?',a:'When a force is applied and the object does not return to its original shape after the force is removed (e.g. bending metal past its elastic limit).'},
+  {unit:'Unit 3',q:'How does friction occur between solid surfaces?',a:'Microscopic surface irregularities interlock and resist sliding. Friction acts opposite to the direction of motion. It can be useful (e.g. brakes) or unwanted (e.g. engine friction).'},
+  {unit:'Unit 3',q:'What is terminal velocity?',a:'The constant maximum speed reached by a falling object when air resistance equals its weight (resultant force = 0, so no more acceleration).'},
+  {unit:'Unit 3',q:'How does streamlining reduce drag in liquids and gases?',a:'Streamlining reduces the surface area presented to the fluid and creates a smooth shape that allows fluid to flow past easily, reducing the drag force.'},
+  {unit:'Unit 3',q:'List five functions of the skeletal system.',a:'1. Support (structural framework) 2. Protection (skull protects brain, ribs protect heart/lungs) 3. Movement (bones as levers) 4. Blood cell production (red bone marrow) 5. Mineral storage (calcium, phosphorus).'},
+  {unit:'Unit 3',q:'What are the bones of the upper arm and forearm?',a:'Upper arm: humerus. Forearm: radius (thumb side) and ulna (little finger side).'},
+  {unit:'Unit 3',q:'Name the bones of the thigh, lower leg, and kneecap.',a:'Thigh: femur (longest bone in the body). Lower leg: tibia (shin) and fibula. Kneecap: patella.'},
+  {unit:'Unit 3',q:'What are the shoulder bones?',a:'Clavicle (collarbone) and scapula (shoulder blade).'},
+  {unit:'Unit 3',q:'What are true ribs, false ribs, and floating ribs?',a:'True ribs (1–7): attached directly to sternum. False ribs (8–10): attached to rib above, not directly to sternum. Floating ribs (11–12): not attached anteriorly at all.'},
+  {unit:'Unit 3',q:'What type of joint is the elbow?',a:'A hinge joint (synovial). It allows flexion and extension in one plane only.'},
+  {unit:'Unit 3',q:'What type of joint is the hip?',a:'A ball-and-socket joint (synovial). It allows movement in all directions including rotation, flexion, extension, abduction, and adduction.'},
+  {unit:'Unit 3',q:'What is the function of synovial fluid?',a:'Synovial fluid lubricates the joint surfaces, reduces friction between cartilage surfaces, and provides nutrients to the cartilage.'},
+  {unit:'Unit 3',q:'Describe a first class lever with a body example.',a:'Fulcrum is between the Load and the Effort. Example: the head nodding on the atlas vertebra — the atlantooccipital joint is the fulcrum, head weight is the load, neck muscles provide the effort.'},
+  {unit:'Unit 3',q:'Describe a second class lever with a body example.',a:'Load is between the Fulcrum and the Effort. Example: standing on tiptoe — the ball of the foot is the fulcrum, body weight is the load, calf muscles via Achilles tendon provide the effort.'},
+  {unit:'Unit 3',q:'Describe a third class lever with a body example.',a:'Effort is between the Fulcrum and the Load. Example: the bicep curl — elbow joint is the fulcrum, bicep muscle is the effort, weight of the hand/forearm is the load. Most common in the body.'},
+  {unit:'Unit 3',q:'What is the difference between flexion and extension?',a:'Flexion: decreasing the angle at a joint (e.g. bending the elbow). Extension: increasing the angle at a joint (e.g. straightening the elbow).'},
+  {unit:'Unit 3',q:'What is abduction and adduction?',a:'Abduction: moving a limb away from the midline of the body (e.g. raising arm sideways). Adduction: moving a limb toward the midline of the body (e.g. lowering arm back down).'},
+  {unit:'Unit 3',q:'What is the function of a tendon?',a:'Tendons are strong, inelastic connective tissues that attach muscle to bone. They transmit the pulling force of muscles to bones to produce movement.'},
+  {unit:'Unit 3',q:'What is the function of a ligament?',a:'Ligaments are slightly elastic connective tissues that connect bone to bone at joints. They stabilise joints, prevent dislocation, and limit the range of motion.'},
+  {unit:'Unit 3',q:'What is the key difference between tendons and ligaments?',a:'Tendons connect muscle to bone; ligaments connect bone to bone. Tendons are inelastic (strong force transfer); ligaments are slightly elastic (allow some joint movement).'},
+  {unit:'Unit 3',q:'What is an antagonistic pair of muscles?',a:'Two muscles that work in opposition. When one contracts (agonist/prime mover), the other relaxes (antagonist). Example: bicep and tricep at the elbow.'},
+  {unit:'Unit 3',q:'What happens to the bicep and tricep when you bend your elbow?',a:'Bicep contracts (agonist), tricep relaxes (antagonist). When you straighten the elbow: tricep contracts (agonist), bicep relaxes (antagonist).'},
+  {unit:'Unit 3',q:'Why can muscles only pull and not push?',a:'Muscle fibres can only shorten (contract) — they cannot actively lengthen. Lengthening occurs passively when the antagonist muscle contracts and pulls the relaxed muscle back.'},
+  {unit:'Unit 3',q:'What is circumduction?',a:'A circular movement combining flexion, extension, abduction, and adduction. Only possible at ball-and-socket joints (shoulder and hip).'},
+  {unit:'Unit 3',q:'Give the formula: a car travels 150 m in 10 s. What is its speed?',a:'Speed = distance ÷ time = 150 ÷ 10 = 15 m/s'},
+  {unit:'Unit 3',q:'A force of 500 N acts on an object of mass 25 kg. What is the acceleration?',a:'a = F ÷ m = 500 ÷ 25 = 20 m/s²'},
+  {unit:'Unit 3',q:'What is weight and how is it calculated?',a:'Weight is the gravitational force acting on a mass. W = mg, where m = mass in kg and g = gravitational field strength (≈10 N/kg on Earth).'},
+  {unit:'Unit 3',q:'What forces act on a book resting on a table?',a:'Weight (W = mg) acts downward. Normal reaction force (N) acts upward, equal and opposite to weight. Resultant = 0 so the book is in equilibrium (Newton\'s 1st law).'},
+  {unit:'Unit 3',q:'What is the difference between a hinge joint and a ball-and-socket joint?',a:'A hinge joint allows movement in one plane only (flexion/extension) — e.g. elbow, knee. A ball-and-socket joint allows movement in all planes including rotation — e.g. hip, shoulder.'},
+  {unit:'Unit 3',q:'Name two examples of antagonistic muscle pairs in the leg.',a:'Quadriceps (front of thigh) and hamstrings (back of thigh) at the knee. Tibialis anterior (front of lower leg) and gastrocnemius/calf muscle (back of lower leg) at the ankle.'},
+
+  // Unit 4 - Coordination and Response (50 cards)
+  {unit:'Unit 4',q:'What is the role of the nervous system?',a:'The nervous system coordinates and regulates body functions by transmitting electrical impulses rapidly between receptors, the CNS, and effectors, allowing the body to respond to stimuli.'},
+  {unit:'Unit 4',q:'What makes up the Central Nervous System (CNS)?',a:'The brain and the spinal cord.'},
+  {unit:'Unit 4',q:'What is the Peripheral Nervous System (PNS)?',a:'All nerves outside the brain and spinal cord — including cranial nerves and spinal nerves. It carries signals to and from the CNS.'},
+  {unit:'Unit 4',q:'What is a sensory neurone?',a:'A neurone that carries electrical impulses from receptors (e.g. skin, eye, ear) to the CNS. It has a long dendron and short axon; cell body is situated to one side.'},
+  {unit:'Unit 4',q:'What is a relay (inter-) neurone?',a:'Found in the CNS (brain and spinal cord), it connects sensory and motor neurones. Has many short dendrites and a short axon.'},
+  {unit:'Unit 4',q:'What is a motor neurone?',a:'Carries electrical impulses from the CNS to effectors (muscles and glands). Has a long myelinated axon and short dendrites; cell body is at one end.'},
+  {unit:'Unit 4',q:'State the pathway of a reflex arc in order.',a:'Receptor → Sensory neurone → Relay neurone (in spinal cord) → Motor neurone → Effector → Response.'},
+  {unit:'Unit 4',q:'What is a reflex action?',a:'A rapid, automatic, involuntary response to a stimulus that does not involve conscious thought. It is faster than voluntary responses because it does not pass through the brain\'s cortex.'},
+  {unit:'Unit 4',q:'Give three examples of reflex actions.',a:'Withdrawing hand from a hot object, blinking, knee-jerk reflex, pupil dilation/constriction, sneezing, swallowing — any three.'},
+  {unit:'Unit 4',q:'Why are reflex actions faster than voluntary responses?',a:'They bypass the conscious brain (cerebral cortex). The signal only goes to the spinal cord and back — a shorter pathway — so the response is faster.'},
+  {unit:'Unit 4',q:'What is a receptor?',a:'A cell or organ that detects a stimulus (change in the environment). Examples: pain receptors in skin, photoreceptors in the eye, taste receptors on the tongue.'},
+  {unit:'Unit 4',q:'What is an effector?',a:'A muscle or gland that responds to a nerve impulse. A muscle contracts to produce movement; a gland secretes a substance (hormone or enzyme).'},
+  {unit:'Unit 4',q:'Does the brain control reflex actions?',a:'No. The reflex arc is coordinated in the spinal cord. The brain is informed of the reflex after it occurs (via a branch to the brain), but it does not initiate the response.'},
+  {unit:'Unit 4',q:'What is a synapse?',a:'A tiny gap (~20 nm) between two neurones (or between a motor neurone and a muscle). Electrical impulses cannot cross directly — instead, chemical neurotransmitters carry the signal across.'},
+  {unit:'Unit 4',q:'List the events that occur at a synapse in order.',a:'1. Impulse arrives at synaptic knob. 2. Ca²⁺ ions enter. 3. Vesicles fuse with pre-synaptic membrane. 4. Neurotransmitter released into cleft. 5. Diffuses across cleft. 6. Binds to post-synaptic receptors. 7. New impulse generated. 8. Neurotransmitter broken down by enzymes.'},
+  {unit:'Unit 4',q:'Why do synapses ensure impulses travel in only one direction?',a:'Neurotransmitters are only released from the pre-synaptic side; receptors are only on the post-synaptic membrane. The signal cannot travel backwards.'},
+  {unit:'Unit 4',q:'What is the role of calcium ions (Ca²⁺) at a synapse?',a:'The arrival of an action potential at the synaptic knob causes Ca²⁺ to enter via voltage-gated channels. This triggers synaptic vesicles to fuse with the pre-synaptic membrane and release neurotransmitters.'},
+  {unit:'Unit 4',q:'What are synaptic vesicles?',a:'Membrane-bound sacs in the synaptic knob that contain neurotransmitter molecules. They fuse with the pre-synaptic membrane to release the neurotransmitter into the synaptic cleft.'},
+  {unit:'Unit 4',q:'What happens to the neurotransmitter after it has bound to receptors?',a:'It is broken down by specific enzymes (e.g. acetylcholinesterase breaks down acetylcholine) or is reabsorbed back into the pre-synaptic neurone (reuptake) for recycling.'},
+  {unit:'Unit 4',q:'Why are mitochondria abundant in the synaptic knob?',a:'To produce ATP by aerobic respiration, providing energy for the synthesis of neurotransmitters and the active transport of vesicles to the pre-synaptic membrane.'},
+  {unit:'Unit 4',q:'What is homeostasis?',a:'The maintenance of a stable internal environment within the body (e.g. temperature, blood glucose, blood pH) within narrow optimal ranges, despite changes in the external environment.'},
+  {unit:'Unit 4',q:'What is negative feedback?',a:'A homeostatic mechanism where a change from the set point triggers a response that reverses the change, returning conditions to normal. The response is "switched off" once normal is restored.'},
+  {unit:'Unit 4',q:'What organ regulates blood glucose concentration?',a:'The pancreas, specifically the islets of Langerhans — alpha cells produce glucagon, beta cells produce insulin.'},
+  {unit:'Unit 4',q:'What does insulin do to blood glucose?',a:'Insulin causes liver and muscle cells to take up glucose from the blood and store it as glycogen (glycogenesis). This decreases blood glucose concentration back to normal.'},
+  {unit:'Unit 4',q:'What happens when blood glucose is too high?',a:'Beta cells in the pancreas secrete insulin → liver takes up glucose and converts it to glycogen → cells increase glucose uptake and respiration → blood glucose falls to normal.'},
+  {unit:'Unit 4',q:'What happens when blood glucose is too low?',a:'Alpha cells in the pancreas secrete glucagon → liver converts glycogen back to glucose (glycogenolysis) → glucose released into blood → blood glucose rises to normal.'},
+  {unit:'Unit 4',q:'What is the difference between Type 1 and Type 2 diabetes?',a:'Type 1: autoimmune destruction of beta cells; no insulin produced; treated with insulin injections. Type 2: body cells become insensitive to insulin; managed by diet, exercise, and medication.'},
+  {unit:'Unit 4',q:'What is the normal blood glucose concentration?',a:'Approximately 90 mg/100 cm³ (or 4–6 mmol/L).'},
+  {unit:'Unit 4',q:'What organ acts as the body\'s thermostat?',a:'The hypothalamus in the brain detects changes in blood temperature and coordinates appropriate responses to maintain core body temperature at ~37°C.'},
+  {unit:'Unit 4',q:'What is vasodilation and when does it occur?',a:'Vasodilation is the widening of blood vessels near the skin surface. It occurs when the body is too hot — more blood flows near the skin, increasing heat loss by radiation.'},
+  {unit:'Unit 4',q:'What is vasoconstriction and when does it occur?',a:'Vasoconstriction is the narrowing of blood vessels near the skin surface. It occurs when the body is too cold — less blood flows near the skin, reducing heat loss.'},
+  {unit:'Unit 4',q:'How does sweating help regulate body temperature?',a:'Sweat glands secrete sweat (mainly water) onto the skin surface. As sweat evaporates, it absorbs latent heat from the skin, cooling the body. More effective in dry conditions.'},
+  {unit:'Unit 4',q:'How does shivering help regulate body temperature?',a:'Rapid, involuntary contractions of skeletal muscles generate heat through increased cellular respiration, raising body temperature when it falls too low.'},
+  {unit:'Unit 4',q:'Why is maintaining body temperature at ~37°C important?',a:'Enzymes work best (have highest activity) at their optimum temperature (~37°C in mammals). Too high or too low reduces enzyme activity and disrupts metabolism.'},
+  {unit:'Unit 4',q:'What is piloerection and when does it occur?',a:'Piloerection (hair standing on end) occurs when cold. Small muscles (arrector pili) contract, raising hairs to trap an insulating layer of air. More effective in furry animals than in humans.'},
+  {unit:'Unit 4',q:'What are the two main effectors in temperature regulation?',a:'Sweat glands (for cooling via evaporation) and blood vessels in the skin (vasodilation for cooling, vasoconstriction for conserving heat), plus skeletal muscles (shivering) for heat production.'},
+  {unit:'Unit 4',q:'State the significance of homeostasis.',a:'Ensures optimal conditions for enzyme activity, cell survival, nerve function, and metabolic reactions. Prevents cells from shrinking or bursting due to osmotic changes and maintains stable pH for reactions.'},
+  {unit:'Unit 4',q:'How does an agonist drug affect a synapse?',a:'An agonist mimics a neurotransmitter and binds to its receptor on the post-synaptic membrane, triggering a response (e.g. nicotine mimics acetylcholine at neuromuscular junctions).'},
+  {unit:'Unit 4',q:'How does an antagonist drug affect a synapse?',a:'An antagonist blocks receptors on the post-synaptic membrane, preventing the neurotransmitter from binding and blocking the signal (e.g. beta-blockers block adrenaline receptors in the heart).'},
+  {unit:'Unit 4',q:'What is the myelin sheath and what is its function?',a:'A fatty insulating layer that surrounds the axons of some neurones. It speeds up the transmission of electrical impulses (saltatory conduction — impulse jumps between gaps called nodes of Ranvier).'},
+  {unit:'Unit 4',q:'What is the difference between the CNS and PNS roles?',a:'CNS (brain and spinal cord): integration and coordination — processes information and decides responses. PNS: carries impulses to and from the CNS via sensory (in) and motor (out) neurones.'},
+  {unit:'Unit 4',q:'What is glycogenesis?',a:'The conversion of glucose to glycogen for storage in the liver and muscle cells. Stimulated by insulin when blood glucose is too high.'},
+  {unit:'Unit 4',q:'What is glycogenolysis?',a:'The breakdown of glycogen into glucose. Stimulated by glucagon when blood glucose is too low. Occurs mainly in the liver.'},
+  {unit:'Unit 4',q:'Name three specific examples where homeostasis is important.',a:'Blood glucose regulation (prevents hyperglycaemia and hypoglycaemia), body temperature regulation (prevents enzyme denaturation), blood pH regulation (CO₂/bicarbonate buffer system keeps pH ~7.4).'},
+  {unit:'Unit 4',q:'What is the synaptic knob (end bulb)?',a:'The enlarged terminal of a pre-synaptic neurone\'s axon. It contains synaptic vesicles, mitochondria, and the calcium channels needed for neurotransmitter release.'},
+  {unit:'Unit 4',q:'What is the role of the spinal cord in reflex arcs?',a:'The spinal cord contains the relay neurones that connect sensory and motor neurones in reflex arcs. It processes the reflex without involving the brain, enabling the fast response.'},
+  {unit:'Unit 4',q:'What is the post-synaptic membrane?',a:'The membrane of the receiving neurone (or muscle) at a synapse. It contains specific protein receptor molecules that bind to the neurotransmitter, generating a new electrical impulse.'},
+  {unit:'Unit 4',q:'Name the neurotransmitter at many synapses and neuromuscular junctions.',a:'Acetylcholine (ACh). It is released from the pre-synaptic membrane, diffuses across the cleft, binds to receptors on the post-synaptic membrane, and is broken down by acetylcholinesterase.'},
+  {unit:'Unit 4',q:'Why is the synapse sometimes called a "one-way valve"?',a:'Because neurotransmitter is only released from the pre-synaptic side and receptors are only on the post-synaptic side, ensuring nerve impulses can only travel in one direction through the nervous system.'},
+  {unit:'Unit 4',q:'How does the body respond to a sudden drop in body temperature?',a:'Vasoconstriction reduces heat loss from the skin. Shivering generates heat. Piloerection traps air. Metabolic rate increases. Adrenaline and thyroxine are released to increase heat production.'},
+  {unit:'Unit 4',q:'How does the body respond to overheating?',a:'Vasodilation increases blood flow near the skin surface for radiation. Sweat glands increase sweating for evaporative cooling. Hairs lie flat. Metabolic rate decreases. Behaviour change (seek shade, drink water).'}
+];
+
+// ===================== QUIZ BANK (75 questions, diverse answers) =====================
+var quizBank = [
+  // Unit 3 - Kinematics (38 questions)
+  {unit:'Unit 3',q:'Which of the following is a scalar quantity?',opts:['Force','Velocity','Speed','Displacement'],a:2,exp:'Speed is a scalar — it has magnitude only (e.g. 30 m/s). Force, velocity, and displacement are all vectors because they have both magnitude and direction.'},
+  {unit:'Unit 3',q:'Which of the following is a vector quantity?',opts:['Mass','Temperature','Distance','Acceleration'],a:3,exp:'Acceleration is a vector — it has both magnitude and direction (e.g. 9.8 m/s² downward). Mass, temperature, and distance are scalars.'},
+  {unit:'Unit 3',q:'Two forces act at right angles: 6 N east and 8 N north. What is the resultant force?',opts:['14 N','2 N','10 N','7 N'],a:2,exp:'Resultant = √(6² + 8²) = √(36 + 64) = √100 = 10 N. This is a classic 6-8-10 Pythagorean triple.'},
+  {unit:'Unit 3',q:'What does the gradient of a distance-time graph represent?',opts:['Acceleration','Distance','Speed','Force'],a:2,exp:'The gradient (slope) of a distance-time graph equals speed. A steeper slope means greater speed.'},
+  {unit:'Unit 3',q:'What does the area under a speed-time graph represent?',opts:['Speed','Acceleration','Force','Distance travelled'],a:3,exp:'The area under a speed-time graph gives the total distance travelled. For a triangle: area = ½ × base × height = ½ × time × speed.'},
+  {unit:'Unit 3',q:'A car accelerates from rest to 20 m/s in 4 seconds. What is the acceleration?',opts:['80 m/s²','5 m/s²','0.2 m/s²','8 m/s²'],a:1,exp:'a = (v − u)/t = (20 − 0)/4 = 5 m/s². The car gains 5 m/s of speed every second.'},
+  {unit:'Unit 3',q:'A horizontal line on a speed-time graph indicates the object is?',opts:['Decelerating','Stationary','Moving at constant speed','Accelerating'],a:2,exp:'A horizontal line means speed is not changing — the object moves at constant speed with zero acceleration.'},
+  {unit:'Unit 3',q:'State Newton\'s Second Law formula.',opts:['F = mv','F = ma','F = m/a','F = a/m'],a:1,exp:'Newton\'s Second Law states that Force = mass × acceleration, or F = ma. Greater force on the same mass produces greater acceleration.'},
+  {unit:'Unit 3',q:'A resultant force of zero means the object is?',opts:['Accelerating','Decelerating','In equilibrium (stationary or constant velocity)','Moving in a circle'],a:2,exp:'Zero resultant force means equilibrium. The object either stays still or moves at constant velocity — this is Newton\'s First Law.'},
+  {unit:'Unit 3',q:'Which law states "every action has an equal and opposite reaction"?',opts:['Newton\'s First Law','Newton\'s Second Law','Newton\'s Third Law','The Law of Gravity'],a:2,exp:'Newton\'s Third Law states that for every action force there is an equal and opposite reaction force — acting on different objects.'},
+  {unit:'Unit 3',q:'A 50 kg object accelerates at 2 m/s². What is the resultant force?',opts:['25 N','52 N','100 N','0.04 N'],a:2,exp:'F = ma = 50 × 2 = 100 N. Force is mass multiplied by acceleration.'},
+  {unit:'Unit 3',q:'What is elastic deformation?',opts:['Permanent change in shape','Temporary change — object returns to original shape after force removed','Breaking of an object','Compression of a gas'],a:1,exp:'Elastic deformation is temporary — the object returns to its original shape when the force is removed (e.g. a spring within its elastic limit).'},
+  {unit:'Unit 3',q:'In a free body diagram, the length of an arrow represents?',opts:['Direction of force','Speed of the object','Magnitude of the force','Time of action'],a:2,exp:'In a free body diagram, arrow length represents the magnitude (size) of the force, while direction shows which way the force acts.'},
+  {unit:'Unit 3',q:'Terminal velocity occurs when?',opts:['Weight is greater than air resistance','Weight equals air resistance','Speed equals zero','Acceleration is at maximum'],a:1,exp:'Terminal velocity is reached when weight (downward) exactly equals air resistance/drag (upward), giving zero resultant force and zero acceleration.'},
+  {unit:'Unit 3',q:'How does friction act relative to motion?',opts:['In the same direction as motion','Perpendicular to motion','Opposite to the direction of motion','At 45° to motion'],a:2,exp:'Friction always acts in the direction opposite to motion (or attempted motion), resisting the relative movement between surfaces.'},
+  {unit:'Unit 3',q:'Which bone is the longest in the human body?',opts:['Humerus','Tibia','Radius','Femur'],a:3,exp:'The femur (thigh bone) is the longest and strongest bone in the human body, running from the hip to the knee.'},
+  {unit:'Unit 3',q:'What type of joint is the elbow?',opts:['Ball-and-socket','Gliding','Hinge','Pivot'],a:2,exp:'The elbow is a hinge joint allowing flexion (bending) and extension (straightening) in one plane only.'},
+  {unit:'Unit 3',q:'What type of joint is the hip?',opts:['Hinge','Pivot','Fixed','Ball-and-socket'],a:3,exp:'The hip is a ball-and-socket joint, allowing movement in all directions including flexion, extension, abduction, adduction, and rotation.'},
+  {unit:'Unit 3',q:'In a third-class lever, where is the effort applied?',opts:['At one end (fulcrum at other end)','Between the fulcrum and the load','Between the load and the fulcrum, closer to fulcrum','At the load end'],a:1,exp:'In a third-class lever, the effort is between the fulcrum and the load. This is the most common type in the body — e.g. the bicep curl.'},
+  {unit:'Unit 3',q:'In a second-class lever, where is the load?',opts:['At one end','Between the fulcrum and the effort','Between the effort and the load','At the fulcrum'],a:1,exp:'In a second-class lever, the load is between the fulcrum and the effort. Example: standing on tiptoe — ball of foot (fulcrum), body weight (load), calf muscle (effort).'},
+  {unit:'Unit 3',q:'The bicep-tricep pair is an example of?',opts:['Synergistic muscles','A lever without a fulcrum','An antagonistic pair','Isometric contraction'],a:2,exp:'The bicep and tricep are an antagonistic pair — they work in opposition. When bicep contracts to bend the elbow, tricep relaxes, and vice versa.'},
+  {unit:'Unit 3',q:'What connects muscle to bone?',opts:['Ligaments','Cartilage','Tendons','Synovial fluid'],a:2,exp:'Tendons are tough, inelastic connective tissues that connect muscle to bone, transmitting the contractile force to produce movement.'},
+  {unit:'Unit 3',q:'What connects bone to bone at a joint?',opts:['Tendons','Synovial fluid','Cartilage','Ligaments'],a:3,exp:'Ligaments are slightly elastic connective tissues that connect bone to bone at joints, stabilising them and preventing dislocation.'},
+  {unit:'Unit 3',q:'What is abduction?',opts:['Moving a limb toward the body midline','Bending a joint','Moving a limb away from the body midline','Rotating a limb'],a:2,exp:'Abduction is moving a limb away from the midline of the body (e.g. raising your arm out to the side). Adduction is the opposite — moving toward the midline.'},
+  {unit:'Unit 3',q:'Which bones protect the heart and lungs?',opts:['Skull','Vertebral column','Pelvis','Rib cage (ribs and sternum)'],a:3,exp:'The rib cage, consisting of 12 pairs of ribs and the sternum, forms a protective cage around the heart and lungs.'},
+  {unit:'Unit 3',q:'What is weight (as a force)?',opts:['The mass of an object in kg','The gravitational force acting on a mass (W = mg)','The normal reaction force','The frictional force on an object'],a:1,exp:'Weight is a force (measured in Newtons) = mass × gravitational field strength (W = mg). On Earth, g ≈ 10 N/kg.'},
+  {unit:'Unit 3',q:'An object moves 200 m in 25 s. What is its speed?',opts:['5000 m/s','175 m/s','8 m/s','0.125 m/s'],a:2,exp:'Speed = distance ÷ time = 200 ÷ 25 = 8 m/s.'},
+  {unit:'Unit 3',q:'What are the bones of the forearm?',opts:['Femur and tibia','Humerus and scapula','Radius and ulna','Carpals and metacarpals'],a:2,exp:'The forearm contains two bones: the radius (on the thumb side) and the ulna (on the little finger side).'},
+  {unit:'Unit 3',q:'List the correct order of bones: shoulder to fingertip.',opts:['Scapula, humerus, femur, carpals','Clavicle, humerus, radius/ulna, carpals, metacarpals, phalanges','Femur, tibia, carpals, phalanges','Humerus, scapula, radius, metacarpals'],a:1,exp:'From shoulder: clavicle/scapula (shoulder) → humerus (upper arm) → radius and ulna (forearm) → carpals (wrist) → metacarpals (palm) → phalanges (fingers).'},
+  {unit:'Unit 3',q:'The function of red bone marrow is?',opts:['Store fat','Produce red and white blood cells','Protect joints','Provide structural support'],a:1,exp:'Red bone marrow produces red blood cells (erythropoiesis), white blood cells, and platelets. It is found in spongy bone of certain bones like the femur, sternum, and ribs.'},
+  {unit:'Unit 3',q:'A curved upward line on a distance-time graph indicates?',opts:['Constant speed','Deceleration','Stationary object','Acceleration (increasing speed)'],a:3,exp:'A curve bending upward (getting steeper) on a distance-time graph indicates acceleration — the gradient is increasing, meaning speed is increasing.'},
+  {unit:'Unit 3',q:'Which of the following is NOT a function of the skeletal system?',opts:['Support','Blood cell production','Mineral storage','Producing hormones'],a:3,exp:'The skeletal system does not produce hormones (that is the endocrine system\'s job). Its functions are: support, protection, movement, blood cell production, and mineral storage.'},
+  {unit:'Unit 3',q:'Floating ribs differ from true ribs because they?',opts:['Are attached directly to the sternum','Have no cartilage','Are not attached to the sternum or ribs in front','Are located in the neck'],a:2,exp:'Floating ribs (11th and 12th pairs) are not attached to the sternum or to other ribs anteriorly — they float free at the front.'},
+  {unit:'Unit 3',q:'In which type of lever system is a mechanical advantage for force NOT the primary benefit?',opts:['First class levers','Second class levers','Third class levers','All lever classes'],a:2,exp:'Third class levers (effort between fulcrum and load) do not provide mechanical advantage for force — you need more effort than the load. However they provide speed and range of movement.'},
+  {unit:'Unit 3',q:'The gradient of a speed-time graph gives?',opts:['Distance','Speed','Acceleration','Force'],a:2,exp:'The gradient (slope) of a speed-time graph = change in speed ÷ change in time = acceleration (in m/s²).'},
+  {unit:'Unit 3',q:'When you straighten your elbow (extension), which muscle is the agonist?',opts:['Bicep','Deltoid','Tricep','Brachialis'],a:2,exp:'During elbow extension (straightening), the tricep is the agonist (it contracts). The bicep is the antagonist (it relaxes and is stretched).'},
+  {unit:'Unit 3',q:'What does synovial fluid do in a joint?',opts:['Holds bones together','Connects muscles to bones','Lubricates joint surfaces and reduces friction','Produces red blood cells'],a:2,exp:'Synovial fluid lubricates the surfaces of bones in synovial joints, reducing friction and allowing smooth movement. It also provides nutrients to the cartilage.'},
+  {unit:'Unit 3',q:'A pivoting joint at the neck allows which type of movement?',opts:['Flexion only','Abduction','Rotation','Circumduction'],a:2,exp:'The pivot joint between the atlas and axis vertebrae in the neck allows rotation — turning the head from side to side (saying "no").'},
+
+  // Unit 4 - Coordination and Response (37 questions)
+  {unit:'Unit 4',q:'What makes up the Central Nervous System (CNS)?',opts:['Brain and peripheral nerves','Spinal cord and peripheral nerves','Brain and spinal cord','Sensory and motor neurones'],a:2,exp:'The CNS consists of the brain and the spinal cord. All other nerves (carrying signals to and from the CNS) form the Peripheral Nervous System (PNS).'},
+  {unit:'Unit 4',q:'Which neurone carries impulses FROM receptors TO the CNS?',opts:['Motor neurone','Relay neurone','Efferent neurone','Sensory neurone'],a:3,exp:'The sensory neurone (also called afferent neurone) carries electrical impulses from receptors (e.g. skin, eyes) to the CNS.'},
+  {unit:'Unit 4',q:'Which neurone carries impulses FROM the CNS TO effectors?',opts:['Motor neurone','Sensory neurone','Relay neurone','Receptor neurone'],a:0,exp:'The motor neurone (efferent neurone) carries electrical impulses from the CNS to effectors such as muscles and glands.'},
+  {unit:'Unit 4',q:'The correct order of a reflex arc is?',opts:['Effector → Motor → Relay → Sensory → Receptor','Receptor → Motor → Relay → Sensory → Effector','Receptor → Sensory → Relay → Motor → Effector','Sensory → Receptor → Motor → Relay → Effector'],a:2,exp:'The reflex arc pathway is: Receptor → Sensory neurone → Relay neurone (in spinal cord) → Motor neurone → Effector → Response.'},
+  {unit:'Unit 4',q:'Why are reflex actions involuntary?',opts:['They involve the brain\'s cortex','They bypass conscious thought by going through the spinal cord','They are too slow for the brain','They use hormones instead of nerves'],a:1,exp:'Reflex arcs are coordinated in the spinal cord, bypassing the conscious cerebral cortex. This makes them faster and automatic — you don\'t decide to do them.'},
+  {unit:'Unit 4',q:'What is an effector?',opts:['A cell that detects stimuli','A neurotransmitter in a synapse','A muscle or gland that produces a response','The relay neurone in the spinal cord'],a:2,exp:'An effector is a muscle or gland that produces a response to a nervous impulse. Muscles contract; glands secrete substances.'},
+  {unit:'Unit 4',q:'What crosses the synaptic cleft?',opts:['Electrical impulses directly','Calcium ions only','Chemical neurotransmitters','ATP molecules'],a:2,exp:'Electrical impulses cannot cross the synaptic cleft directly. Instead, chemical neurotransmitters (e.g. acetylcholine) are released and diffuse across the gap.'},
+  {unit:'Unit 4',q:'Why are mitochondria abundant in the synaptic knob?',opts:['To store calcium ions','To produce ATP for neurotransmitter synthesis and vesicle movement','To break down neurotransmitters','To synthesise receptors'],a:1,exp:'Mitochondria produce ATP by aerobic respiration, providing energy for synthesising neurotransmitters and moving vesicles to the pre-synaptic membrane.'},
+  {unit:'Unit 4',q:'Which ions trigger neurotransmitter release at a synapse?',opts:['Sodium (Na⁺)','Potassium (K⁺)','Calcium (Ca²⁺)','Chloride (Cl⁻)'],a:2,exp:'When an action potential arrives at the synaptic knob, voltage-gated calcium ion (Ca²⁺) channels open. Ca²⁺ entry causes synaptic vesicles to fuse with the membrane and release neurotransmitter.'},
+  {unit:'Unit 4',q:'Synapses ensure impulses travel in one direction because?',opts:['Nerves are too thin for reverse flow','Neurotransmitters only released from pre-synaptic side; receptors only on post-synaptic side','Electrical signals cannot reverse','Ca²⁺ blocks reverse flow'],a:1,exp:'Neurotransmitters are released only from the pre-synaptic membrane, and specific receptors are only on the post-synaptic membrane. This structural asymmetry ensures one-way transmission.'},
+  {unit:'Unit 4',q:'What is the role of acetylcholinesterase?',opts:['To synthesise acetylcholine','To transport vesicles to the membrane','To break down acetylcholine after it has acted','To generate electrical impulses'],a:2,exp:'Acetylcholinesterase is an enzyme in the synaptic cleft that breaks down acetylcholine after it has bound to post-synaptic receptors, ending the signal and allowing the synapse to reset.'},
+  {unit:'Unit 4',q:'What is homeostasis?',opts:['The study of hormones','Maintaining a stable internal environment despite external changes','The process of digestion','The production of antibodies'],a:1,exp:'Homeostasis is the process by which the body maintains a stable internal environment (temperature, blood glucose, pH, etc.) within narrow ranges despite external fluctuations.'},
+  {unit:'Unit 4',q:'What type of feedback mechanism is used in homeostasis?',opts:['Positive feedback','Neutral feedback','Negative feedback','Direct feedback'],a:2,exp:'Homeostasis uses negative feedback — a change from the set point triggers a response that reverses the change, returning conditions to normal.'},
+  {unit:'Unit 4',q:'Which cells in the pancreas produce insulin?',opts:['Alpha cells','Delta cells','Acinar cells','Beta cells'],a:3,exp:'Beta cells in the islets of Langerhans (in the pancreas) produce and secrete insulin when blood glucose concentration rises above normal.'},
+  {unit:'Unit 4',q:'Insulin causes the liver to?',opts:['Produce glucagon','Break down glycogen into glucose','Convert glucose to glycogen (glycogenesis)','Produce more insulin'],a:2,exp:'Insulin causes liver and muscle cells to take up glucose and convert it to glycogen (glycogenesis) for storage, lowering blood glucose concentration.'},
+  {unit:'Unit 4',q:'When blood glucose is too LOW, which hormone is released?',opts:['Insulin','Adrenaline','Glucagon','Thyroxine'],a:2,exp:'When blood glucose falls below normal, alpha cells in the pancreas release glucagon, which stimulates the liver to convert glycogen back to glucose (glycogenolysis).'},
+  {unit:'Unit 4',q:'Glycogenolysis is?',opts:['Glucose → glycogen conversion','Fat → glucose conversion','Glycogen → glucose breakdown','Glucose → fat conversion'],a:2,exp:'Glycogenolysis is the breakdown of glycogen into glucose. It is stimulated by glucagon when blood glucose is too low, releasing glucose into the blood.'},
+  {unit:'Unit 4',q:'What is the approximate normal blood glucose concentration?',opts:['9 g/100 cm³','90 mg/100 cm³ (4–6 mmol/L)','9 mmol/L','0.9 mg/cm³'],a:1,exp:'Normal blood glucose is approximately 90 mg/100 cm³ or 4–6 mmol/L. Maintaining this level is critical for brain function (the brain depends almost entirely on glucose).'},
+  {unit:'Unit 4',q:'Which organ acts as the body\'s thermostat?',opts:['Cerebellum','Medulla oblongata','Pituitary gland','Hypothalamus'],a:3,exp:'The hypothalamus in the brain monitors blood temperature and coordinates the body\'s thermoregulatory responses (vasodilation, vasoconstriction, sweating, shivering).'},
+  {unit:'Unit 4',q:'Vasodilation in the skin blood vessels leads to?',opts:['Less heat loss from the skin','More heat loss from the skin by radiation','Reduced sweating','Increased shivering'],a:1,exp:'Vasodilation widens blood vessels near the skin surface, increasing blood flow close to the skin, which increases heat loss by radiation and convection, cooling the body.'},
+  {unit:'Unit 4',q:'Vasoconstriction reduces heat loss by?',opts:['Increasing blood flow to the skin','Narrowing skin blood vessels so less blood flows near the surface','Increasing sweat production','Increasing metabolic rate'],a:1,exp:'Vasoconstriction narrows the blood vessels near the skin surface, reducing blood flow close to the skin and therefore reducing heat loss to the environment.'},
+  {unit:'Unit 4',q:'How does sweating cool the body?',opts:['Sweat adds fluid to balance body temperature','Evaporation of sweat absorbs latent heat from the skin surface','Sweat contains cooling chemicals','Sweat increases blood flow'],a:1,exp:'As sweat (mainly water) evaporates from the skin surface, it absorbs latent heat energy from the skin, cooling the body. This is most effective in dry, windy conditions.'},
+  {unit:'Unit 4',q:'Why must body temperature be maintained at ~37°C?',opts:['To maintain blood pressure','So enzymes function at their optimal rate','To keep joints lubricated','To maintain blood pH'],a:1,exp:'Enzymes have an optimum temperature (around 37°C for human enzymes). Above this, they denature; below this, reaction rates slow down significantly — disrupting all metabolic processes.'},
+  {unit:'Unit 4',q:'In Type 1 diabetes, why can\'t the body regulate blood glucose?',opts:['Liver stops responding to glucagon','Cells are insensitive to insulin','Beta cells are destroyed by the immune system so no insulin is produced','Too much glucagon is produced'],a:2,exp:'In Type 1 diabetes, the immune system destroys the beta cells in the pancreas. Without beta cells, no insulin is produced, so blood glucose cannot be brought down after meals.'},
+  {unit:'Unit 4',q:'What is the difference between a sensory and a motor neurone\'s structure?',opts:['Motor has long dendrites; sensory has a long axon','Sensory has a long dendron; motor has a long myelinated axon','Both are identical in structure','Sensory has a myelin sheath; motor does not'],a:1,exp:'Sensory neurones have a long dendron carrying signals from the receptor, with the cell body to one side. Motor neurones have a long myelinated axon carrying signals to the effector.'},
+  {unit:'Unit 4',q:'The relay neurone is found in the?',opts:['Receptor organ','Peripheral nervous system only','Effector muscle','Central nervous system (brain and spinal cord)'],a:3,exp:'Relay neurones (interneurones) are found in the CNS — specifically in the grey matter of the spinal cord and in the brain — where they connect sensory and motor neurones.'},
+  {unit:'Unit 4',q:'What is the myelin sheath?',opts:['A fatty insulating layer around some axons that speeds up impulse transmission','The gap between two neurones','A neurotransmitter at neuromuscular junctions','The receptor proteins on the post-synaptic membrane'],a:0,exp:'The myelin sheath is a fatty insulating layer formed by Schwann cells around some axons. It speeds up impulse transmission by saltatory conduction (impulse jumps between nodes of Ranvier).'},
+  {unit:'Unit 4',q:'What is piloerection and when does it occur?',opts:['Sweating — when hot','Hair standing on end — when cold, to trap insulating air','Vasodilation — when hot','Shivering — when cold'],a:1,exp:'Piloerection occurs when cold — small arrector pili muscles contract, raising hairs to trap a layer of insulating air. More effective in furry animals than in humans.'},
+  {unit:'Unit 4',q:'A receptor in the nervous system is?',opts:['A protein on a post-synaptic membrane only','Any cell or structure that detects a stimulus','Always found in the CNS','A type of neurone that releases neurotransmitter'],a:1,exp:'A receptor is any cell or structure that detects a stimulus (change in the environment). Examples: pain receptors in skin, photoreceptors in the retina, taste receptors on the tongue.'},
+  {unit:'Unit 4',q:'Which statement about a reflex arc is correct?',opts:['It always involves the brain deciding the response','It uses hormones rather than nerves','The response is produced before the brain consciously processes the stimulus','It is slower than voluntary responses'],a:2,exp:'In a reflex arc, the spinal cord coordinates the response without waiting for the brain\'s cortex. The response occurs before conscious awareness — you pull away before you feel the pain.'},
+  {unit:'Unit 4',q:'What type of diabetes is characterised by cells being insensitive to insulin?',opts:['Type 1 diabetes','Gestational diabetes','Type 2 diabetes','Hypoglycaemia'],a:2,exp:'Type 2 diabetes occurs when body cells become insensitive (resistant) to insulin even though it is still produced. Managed by diet, exercise, and sometimes medication or insulin.'},
+  {unit:'Unit 4',q:'Which of the following correctly describes negative feedback?',opts:['A change amplifies further changes in the same direction','A receptor monitors a variable and a response reinforces the change','A change triggers a response that reverses the original change back to the set point','The brain overrides homeostatic mechanisms'],a:2,exp:'Negative feedback is the core mechanism of homeostasis: a deviation from the set point triggers responses that oppose and reverse the change, restoring normal conditions.'},
+  {unit:'Unit 4',q:'What happens at the post-synaptic membrane when neurotransmitter binds?',opts:['Calcium ions are released','Synaptic vesicles are produced','The neurotransmitter is destroyed immediately','Ion channels open, generating a new electrical impulse'],a:3,exp:'When neurotransmitter molecules bind to specific receptor proteins on the post-synaptic membrane, ion channels open. This changes the electrical potential of the membrane and generates a new impulse.'},
+  {unit:'Unit 4',q:'Which statement about shivering is correct?',opts:['Shivering increases heat loss','Shivering is a voluntary response','Rapid muscle contractions during shivering generate heat via respiration','Shivering only occurs during exercise'],a:2,exp:'Shivering involves rapid, involuntary contractions of skeletal muscles. These contractions require ATP from cellular respiration, and the excess energy is released as heat, warming the body.'},
+  {unit:'Unit 4',q:'Alpha cells in the pancreas produce?',opts:['Insulin','Amylase','Glycogen','Glucagon'],a:3,exp:'Alpha cells in the islets of Langerhans produce glucagon, which is released when blood glucose is too low. It stimulates the liver to break down glycogen and release glucose into the blood.'},
+  {unit:'Unit 4',q:'The peripheral nervous system consists of?',opts:['Only the brain','Only the spinal cord','All nerves outside the brain and spinal cord','The brain, spinal cord, and cranial nerves'],a:2,exp:'The PNS consists of all nerves outside the CNS — including cranial nerves (from the brain) and spinal nerves (from the spinal cord), carrying signals to and from the CNS.'},
+  {unit:'Unit 4',q:'Which effectors are involved in temperature regulation?',opts:['Kidneys and liver only','Sweat glands, skin blood vessels, and skeletal muscles','Pancreas and liver only','Heart and lungs'],a:1,exp:'Temperature regulation effectors include: sweat glands (evaporative cooling), skin arterioles (vasodilation/vasoconstriction), and skeletal muscles (shivering). Each responds to hypothalamus signals.'},
+  {unit:'Unit 4',q:'What is summation at a synapse?',opts:['The total number of synapses in a reflex arc','When signals from multiple neurones add together to generate an impulse in the post-synaptic neurone','The breakdown of neurotransmitter','The reuptake of neurotransmitter'],a:1,exp:'Summation occurs when multiple impulses arriving at a post-synaptic neurone from different pre-synaptic neurones add together. Only if the combined effect exceeds the threshold is a new impulse generated.'}
+];
+
+var unitColors = {
+  'Unit 3': {tc:'var(--u3)', tb:'var(--u3dim)'},
+  'Unit 4': {tc:'var(--u4)', tb:'var(--u4dim)'}
+};
+
+// ===================== STATE =====================
+var currentFC = [], fcIdx = 0, fcFlipped = false;
+var quizQ = [], quizIdx = 0, quizScore = 0, quizAnswered = false;
+var quizRound = 0, usedQuizQs = [];
+var aiOpen = false;
+
+// ===================== NAVIGATION =====================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.getElementById('page-' + id).classList.add('active');
+  var navBtns = document.querySelectorAll('nav button');
+  var ids = ['home','summaries','flashcards','quiz'];
+  navBtns.forEach(function(b,i){b.classList.toggle('active', ids[i] === id);});
+  if (id === 'summaries')  renderSummary('vectors');
+  if (id === 'flashcards') initFC();
+  if (id === 'quiz')       initQuiz();
+}
+function goSummary(key) {
+  showPage('summaries');
+  var keys = ['vectors','motion','forces','skeleton','muscles','nervous','reflex','synapse','homeostasis'];
+  document.querySelectorAll('#sum-tabs .topic-tab').forEach(function(t,i){
+    t.classList.toggle('active', keys[i] === key);
+  });
+  renderSummary(key);
+}
+
+// ===================== SUMMARIES =====================
+function showTopic(key, btn) {
+  document.querySelectorAll('#sum-tabs .topic-tab').forEach(function(t){t.classList.remove('active');});
+  btn.classList.add('active');
+  renderSummary(key);
+}
+function renderSummary(key) {
+  var s = summaries[key];
+  var isU4 = s.unit === 'Unit 4';
+  var col = isU4 ? 'var(--u4)' : 'var(--u3)';
+  var sectionsHtml = s.sections.map(function(sec){
+    var body = sec.body.replace(/\n/g,'<br>');
+    return '<div class="sum-section"><div class="sum-section-title">'+sec.h+'</div><p>'+body+'</p></div>';
+  }).join('');
+  document.getElementById('summary-content').innerHTML =
+    '<div class="summary-block">' +
+      '<div class="sum-label" style="color:'+col+'">'+s.unit+' — '+s.label+'</div>' +
+      '<h3>'+s.title+'</h3>' +
+      '<div class="sum-body">'+sectionsHtml+'</div>' +
+      '<div class="key-points">'+s.facts.map(function(f){return '<span class="kp">'+f+'</span>';}).join('')+'</div>'+
+    '</div>';
+}
+
+// ===================== FLASHCARDS =====================
+function initFC() {
+  currentFC = shuffle(flashcards.slice());
+  fcIdx = 0; fcFlipped = false;
+  renderFC();
+}
+function filterFC(unit, btn) {
+  document.querySelectorAll('#fc-filter button').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  var pool = unit === 'all' ? flashcards : flashcards.filter(function(f){return f.unit === unit;});
+  currentFC = shuffle(pool.slice());
+  fcIdx = 0; fcFlipped = false;
+  renderFC();
+}
+function renderFC() {
+  if (!currentFC.length) return;
+  var fc = currentFC[fcIdx];
+  var col = fc.unit === 'Unit 4' ? 'var(--u4)' : 'var(--u3)';
+  document.getElementById('fc-count').textContent = (fcIdx+1) + ' / ' + currentFC.length;
+  document.getElementById('fc-inner').innerHTML = fcFlipped
+    ? '<div class="fc-unit" style="color:'+col+'">Answer</div><div class="fc-answer">'+fc.a+'</div><div class="fc-hint">Tap to see question</div>'
+    : '<div class="fc-unit" style="color:'+col+'">'+fc.unit+'</div><div class="fc-question">'+fc.q+'</div><div class="fc-hint">Tap to reveal answer</div>';
+}
+function flipFC() { fcFlipped = !fcFlipped; renderFC(); }
+function fcMove(dir) {
+  fcIdx = (fcIdx + dir + currentFC.length) % currentFC.length;
+  fcFlipped = false; renderFC();
+}
+
+// ===================== QUIZ =====================
+function initQuiz() {
+  quizRound++;
+  quizIdx = 0; quizScore = 0; quizAnswered = false; quizQ = [];
+  showQuizLoading();
+  generateAIQuiz();
+}
+function showQuizLoading() {
+  document.getElementById('quiz-container').innerHTML =
+    '<div style="text-align:center;padding:3rem 1rem;">' +
+      '<div style="font-size:2rem;margin-bottom:1rem;">&#x26A1;</div>' +
+      '<div style="font-family:var(--font-display);font-size:1.3rem;font-weight:400;font-style:italic;margin-bottom:.5rem;">' +
+        (quizRound===1 ? 'Generating your quiz...' : 'Creating Round '+quizRound+' questions...') +
+      '</div>' +
+      '<div style="color:var(--muted);font-size:14px;">AI is crafting 15 fresh science questions for you</div>' +
+      '<div style="margin-top:1.5rem;display:flex;justify-content:center;gap:6px;">' +
+        '<span style="width:8px;height:8px;border-radius:50%;background:var(--u3);display:inline-block;animation:dot 1.2s infinite 0s"></span>' +
+        '<span style="width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;animation:dot 1.2s infinite 0.2s"></span>' +
+        '<span style="width:8px;height:8px;border-radius:50%;background:var(--u4);display:inline-block;animation:dot 1.2s infinite 0.4s"></span>' +
+      '</div>' +
+    '</div>';
+}
+function generateAIQuiz() {
+  var prevList = usedQuizQs.slice(-20).join(' | ');
+  var prevCtx = usedQuizQs.length > 0 ? 'Do NOT repeat these questions: ' + prevList + '\n\n' : '';
+  var prompt = prevCtx +
+    'Generate exactly 15 multiple choice science quiz questions covering:\n' +
+    'Unit 3 - Kinematics and Biomechanics: scalar/vector quantities, speed/velocity/distance/displacement, distance-time and speed-time graphs, acceleration, forces, free body diagrams, Newton\'s laws, friction, skeletal system, bones of arms/legs/shoulder/ribs, joint types, lever classes (1st/2nd/3rd), types of movement, muscles/ligaments/tendons, antagonistic muscle pairs.\n' +
+    'Unit 4 - Coordination and Response: neurones, CNS/PNS, reflex arc, synapse structure and events, homeostasis, insulin/blood glucose, temperature regulation (vasodilation/vasoconstriction).\n' +
+    'Include roughly 7-8 questions from Unit 3 and 7-8 from Unit 4.\n\n' +
+    'CRITICAL: Vary the correct answer index "a" — use each of 0,1,2,3 roughly equally across 15 questions. Do NOT put most answers at index 2.\n' +
+    'All 4 options plausible. Mix difficulty. 1-2 sentence explanations.\n\n' +
+    'Return ONLY a raw JSON array. No markdown. No backticks. Start with [.\n' +
+    'Schema: [{"unit":"Unit 3","q":"...","opts":["A","B","C","D"],"a":0,"exp":"..."}]\n' +
+    'Valid unit values: "Unit 3" or "Unit 4" only.';
+
+  fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',
+      max_tokens:4000,
+      system:'Output ONLY a raw JSON array. Start with [. End with ]. Zero markdown, zero backticks, zero text outside the JSON.',
+      messages:[{role:'user',content:prompt}]
+    })
+  })
+  .then(function(res){
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    return res.json();
+  })
+  .then(function(data){
+    var raw = (data.content||[]).map(function(b){return b.text||'';}).join('').trim();
+    raw = raw.replace(/^```[\w]*\n?/,'').replace(/\n?```$/,'').trim();
+    var s = raw.indexOf('['), e = raw.lastIndexOf(']');
+    if(s===-1||e===-1) throw new Error('No JSON');
+    var parsed = JSON.parse(raw.slice(s,e+1));
+    if(!Array.isArray(parsed)||parsed.length<10) throw new Error('Too few');
+    quizQ = parsed.map(function(q){
+      var col = unitColors[q.unit]||unitColors['Unit 3'];
+      return {unit:q.unit,q:q.q,opts:q.opts,a:Number(q.a),exp:q.exp,tc:col.tc,tb:col.tb};
+    });
+    usedQuizQs = usedQuizQs.concat(quizQ.map(function(q){return q.q;}));
+    renderQuiz();
+  })
+  .catch(function(err){
+    console.warn('AI quiz error, using local bank:', err.message);
+    useFallbackQuiz();
+  });
+}
+function useFallbackQuiz() {
+  var available = quizBank.filter(function(q){return usedQuizQs.indexOf(q.q)===-1;});
+  if(available.length < 15){usedQuizQs=[];available=quizBank.slice();}
+  var selected = shuffle(available.slice()).slice(0,15);
+  usedQuizQs = usedQuizQs.concat(selected.map(function(q){return q.q;}));
+  quizQ = selected.map(function(q){
+    var correct = q.opts[q.a];
+    var opts = shuffle(q.opts.slice());
+    var col = unitColors[q.unit]||unitColors['Unit 3'];
+    return {unit:q.unit,q:q.q,opts:opts,a:opts.indexOf(correct),exp:q.exp,tc:col.tc,tb:col.tb};
+  });
+  renderQuiz();
+}
+function renderQuiz() {
+  var c = document.getElementById('quiz-container');
+  if(quizIdx >= quizQ.length){
+    var pct = Math.round(quizScore/quizQ.length*100);
+    var msg = pct>=80?'Excellent! You have mastered this material.':pct>=60?'Good work! Keep reviewing.':'Keep studying — you will get there!';
+    c.innerHTML =
+      '<div class="score-card">' +
+        '<div style="font-size:11px;color:var(--muted);margin-bottom:.5rem;letter-spacing:2px;text-transform:uppercase">Round '+quizRound+' Complete</div>' +
+        '<div class="big-score">'+quizScore+'/'+quizQ.length+'</div>' +
+        '<div class="score-label">'+pct+'% — '+msg+'</div>' +
+        '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">' +
+          '<button class="restart-btn" onclick="initQuiz()">&#x2728; New Questions (Round '+(quizRound+1)+')</button>' +
+          '<button class="restart-btn" onclick="openAIReview()">Review with AI Tutor</button>' +
+        '</div>' +
+      '</div>';
+    return;
+  }
+  var q = quizQ[quizIdx];
+  quizAnswered = false;
+  var optsHtml = q.opts.map(function(o,i){
+    return '<button class="quiz-option" onclick="answerQuiz('+i+')">'+esc(o)+'</button>';
+  }).join('');
+  c.innerHTML =
+    '<div class="quiz-progress-wrap">' +
+      '<div class="quiz-progress-bar"><div class="quiz-progress-fill" style="width:'+(quizIdx/quizQ.length*100)+'%"></div></div>' +
+      '<div class="quiz-meta">' +
+        '<span>Question '+(quizIdx+1)+' of '+quizQ.length+'</span>' +
+        '<span style="font-size:11px;letter-spacing:1px;text-transform:uppercase;opacity:0.6">Round '+quizRound+'</span>' +
+        '<span>Score: '+quizScore+'</span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="quiz-unit-badge" style="background:'+q.tb+';color:'+q.tc+';border:1px solid '+q.tc+';opacity:0.85">'+q.unit+'</div>' +
+    '<div class="quiz-question">'+esc(q.q)+'</div>' +
+    '<div id="quiz-opts">'+optsHtml+'</div>' +
+    '<div id="quiz-feedback"></div>' +
+    '<div id="quiz-next"></div>';
+}
+function answerQuiz(chosen){
+  if(quizAnswered) return;
+  quizAnswered = true;
+  var q = quizQ[quizIdx];
+  var btns = document.querySelectorAll('.quiz-option');
+  btns.forEach(function(b){b.disabled=true;});
+  var correct = chosen === q.a;
+  if(correct) quizScore++;
+  btns[chosen].classList.add(correct?'correct':'wrong');
+  if(!correct) btns[q.a].classList.add('reveal');
+  document.getElementById('quiz-feedback').innerHTML =
+    '<div class="quiz-feedback '+(correct?'correct':'wrong')+'"><strong>'+(correct?'Correct! ':'Not quite. ')+' </strong>'+esc(q.exp)+'</div>';
+  var isLast = quizIdx+1>=quizQ.length;
+  document.getElementById('quiz-next').innerHTML =
+    '<button class="next-btn" onclick="quizIdx++;renderQuiz()">'+(isLast?'See results &#x2192;':'Next question &#x2192;')+'</button>';
+}
+function openAIReview(){
+  if(!aiOpen) toggleAI();
+  var inp = document.getElementById('ai-input');
+  if(inp) inp.value='Can you help me review the key concepts I need to study more?';
+}
+
+// ===================== AI ASSISTANT =====================
+function toggleAI(){
+  aiOpen = !aiOpen;
+  document.getElementById('ai-panel').classList.toggle('open',aiOpen);
+  document.getElementById('main-content').classList.toggle('main-shift',aiOpen);
+}
+function sendSug(btn){
+  document.getElementById('ai-input').value = btn.textContent;
+  sendAI();
+}
+function aiKeydown(e){
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAI();}
+}
+function sendAI(){
+  var input = document.getElementById('ai-input');
+  var msg = input.value.trim();
+  if(!msg) return;
+  input.value = '';
+  document.getElementById('ai-suggestions').style.display = 'none';
+  appendMsg('user',msg);
+  var thinking = appendMsg('ai','Thinking...',true);
+  document.getElementById('ai-send').disabled = true;
+  fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',
+      max_tokens:1000,
+      system:'You are an expert science tutor specialising in Unit 3 (Kinematics and Biomechanics) and Unit 4 (Coordination and Response) at IGCSE/A-Level. Topics include: scalar and vector quantities, speed, velocity, distance, displacement, motion graphs, acceleration, forces, free body diagrams, Newton\'s laws, friction, skeletal system, bones, joints, levers, muscles, tendons, ligaments, antagonistic pairs, neurones, CNS, PNS, reflex arc, synapses, homeostasis, insulin, blood glucose regulation, and temperature regulation. Give clear accurate answers in plain text (no markdown). Work through calculations step by step. If asked about something outside these topics, redirect back to them.',
+      messages:[{role:'user',content:msg}]
+    })
+  })
+  .then(function(res){return res.json();})
+  .then(function(data){
+    var reply = (data.content||[]).map(function(b){return b.text||'';}).join('')||'Sorry, I could not get a response. Please try again.';
+    thinking.textContent = reply;
+    thinking.classList.remove('thinking');
+    document.getElementById('ai-send').disabled = false;
+    scrollMessages();
+  })
+  .catch(function(){
+    thinking.textContent = 'Connection error. The AI tutor requires an internet connection. Please try again.';
+    thinking.classList.remove('thinking');
+    document.getElementById('ai-send').disabled = false;
+    scrollMessages();
+  });
+}
+function appendMsg(role,text,thinking){
+  var div = document.createElement('div');
+  div.className = 'msg '+role+(thinking?' thinking':'');
+  div.textContent = text;
+  document.getElementById('ai-messages').appendChild(div);
+  scrollMessages();
+  return div;
+}
+function scrollMessages(){
+  var m = document.getElementById('ai-messages');
+  m.scrollTop = m.scrollHeight;
+}
+
+// ===================== UTILITIES =====================
+function shuffle(arr){
+  for(var i=arr.length-1;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1));
+    var t=arr[i];arr[i]=arr[j];arr[j]=t;
+  }
+  return arr;
+}
+function esc(str){
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ===================== INIT =====================
+renderSummary('vectors');
+initFC();
+</script>
+
+<footer style="border-top:1px solid var(--border);padding:1.25rem 2rem;text-align:center;font-family:var(--font-body);font-size:13px;color:var(--dim);letter-spacing:0.3px;margin-top:2rem;">
+  &copy; 2025 Ayansh Chugh. All Rights Reserved.
+</footer>
+
+</body>
+</html>
